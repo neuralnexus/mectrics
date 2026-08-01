@@ -42,6 +42,7 @@ body:
         - GPU
         - Temperature
         - Fans
+        - Containers
         - Compact Health
         - Alerts / notifications
         - Attention Log

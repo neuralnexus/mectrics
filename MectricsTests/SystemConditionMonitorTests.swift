@@ -1,3 +1,4 @@
+import Foundation
 import MetricsKit
 import XCTest
 @testable import Mectrics
@@ -129,6 +130,17 @@ final class SystemConditionMonitorTests: XCTestCase {
         ))
     }
 
+    func testContainerHealthAlertsOnlyForExplicitOperationalIssues() {
+        XCTAssertFalse(SystemConditionMonitor.isViolating(
+            SystemConditionReading(.containerHealth, value: 0),
+            threshold: 1
+        ))
+        XCTAssertTrue(SystemConditionMonitor.isViolating(
+            SystemConditionReading(.containerHealth, value: 1),
+            threshold: 1
+        ))
+    }
+
     func testUnavailableReadingDoesNotActivateOrDeliver() {
         var deliveries = 0
         var updates = 0
@@ -149,6 +161,123 @@ final class SystemConditionMonitorTests: XCTestCase {
         XCTAssertEqual(monitor.state(for: .batteryService), .normal)
         XCTAssertEqual(deliveries, 0)
         XCTAssertEqual(updates, 0)
+    }
+
+    func testUnavailableReadingDoesNotFabricateRecovery() {
+        var transitions: [AlertConditionTransition] = []
+        let monitor = SystemConditionMonitor { _, _, _ in }
+        monitor.onConditionUpdate = { transitions.append($0.transition) }
+        let rule = SystemAlertRule(
+            enabled: true,
+            thresholdValue: 1,
+            durationSeconds: 0,
+            destinations: [.attentionLog]
+        )
+        let start = Date(timeIntervalSince1970: 4_000)
+
+        evaluate(
+            monitor,
+            .containerHealth,
+            value: 1,
+            rule: rule,
+            now: start
+        )
+        monitor.evaluate(
+            readings: [:],
+            rules: [.containerHealth: rule],
+            now: start.addingTimeInterval(1)
+        )
+        XCTAssertEqual(monitor.state(for: .containerHealth), .active)
+        XCTAssertEqual(transitions, [.pending, .activated])
+
+        evaluate(
+            monitor,
+            .containerHealth,
+            value: 0,
+            rule: rule,
+            now: start.addingTimeInterval(2)
+        )
+        XCTAssertEqual(transitions, [.pending, .activated, .recovered])
+    }
+
+    func testUnavailableReadingCancelsPendingDuration() {
+        var transitions: [AlertConditionTransition] = []
+        let monitor = SystemConditionMonitor { _, _, _ in }
+        monitor.onConditionUpdate = { transitions.append($0.transition) }
+        let rule = SystemAlertRule(
+            enabled: true,
+            thresholdValue: 1,
+            durationSeconds: 30,
+            destinations: [.attentionLog]
+        )
+        let start = Date(timeIntervalSince1970: 5_000)
+
+        evaluate(
+            monitor,
+            .containerHealth,
+            value: 1,
+            rule: rule,
+            now: start
+        )
+        monitor.evaluate(
+            readings: [:],
+            rules: [.containerHealth: rule],
+            now: start.addingTimeInterval(20)
+        )
+        evaluate(
+            monitor,
+            .containerHealth,
+            value: 1,
+            rule: rule,
+            now: start.addingTimeInterval(31)
+        )
+
+        XCTAssertEqual(monitor.state(for: .containerHealth), .pending)
+        XCTAssertEqual(transitions, [.pending, .cancelled, .pending])
+
+        evaluate(
+            monitor,
+            .containerHealth,
+            value: 1,
+            rule: rule,
+            now: start.addingTimeInterval(61)
+        )
+        XCTAssertEqual(monitor.state(for: .containerHealth), .active)
+        XCTAssertEqual(
+            transitions,
+            [.pending, .cancelled, .pending, .activated]
+        )
+    }
+
+    func testDisablingAnActiveRuleCancelsItsIncidentImmediately() {
+        var transitions: [AlertConditionTransition] = []
+        let monitor = SystemConditionMonitor { _, _, _ in }
+        monitor.onConditionUpdate = { transitions.append($0.transition) }
+        let activeRule = SystemAlertRule(
+            enabled: true,
+            thresholdValue: 1,
+            durationSeconds: 0,
+            destinations: [.attentionLog]
+        )
+        let start = Date(timeIntervalSince1970: 6_000)
+
+        evaluate(
+            monitor,
+            .containerHealth,
+            value: 1,
+            rule: activeRule,
+            now: start
+        )
+        var disabledRule = activeRule
+        disabledRule.enabled = false
+        monitor.evaluate(
+            readings: [:],
+            rules: [.containerHealth: disabledRule],
+            now: start.addingTimeInterval(1)
+        )
+
+        XCTAssertEqual(monitor.state(for: .containerHealth), .normal)
+        XCTAssertEqual(transitions, [.pending, .activated, .cancelled])
     }
 
     func testSystemRuleRoundTripPreservesAllChoices() throws {

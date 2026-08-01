@@ -17,37 +17,46 @@ struct DetailPopoverView: View {
         )
     }
 
+    @ViewBuilder
     var body: some View {
-        VStack(alignment: .leading, spacing: ExperienceSpacing.small) {
-            header
-            Divider()
-            if sample == nil {
-                MetricEmptyState(
-                    state: state,
-                    actionTitle: recoveryActionTitle,
-                    action: recoveryAction
-                )
-            } else {
-                if state != .live {
-                    InlineNotice(
+        if moduleID == .containers {
+            WorkloadDetailView(
+                model: model,
+                showsGlobalActions: showsGlobalActions,
+                honorsEnabledState: honorsEnabledState
+            )
+        } else {
+            VStack(alignment: .leading, spacing: ExperienceSpacing.small) {
+                header
+                Divider()
+                if sample == nil {
+                    MetricEmptyState(
                         state: state,
                         actionTitle: recoveryActionTitle,
                         action: recoveryAction
                     )
+                } else {
+                    if state != .live {
+                        InlineNotice(
+                            state: state,
+                            actionTitle: recoveryActionTitle,
+                            action: recoveryAction
+                        )
+                    }
+                    metricContent
                 }
-                metricContent
+                if !contextualActions.isEmpty {
+                    Divider()
+                    contextualActionButtons
+                }
+                if showsGlobalActions {
+                    Divider()
+                    footer
+                }
             }
-            if !contextualActions.isEmpty {
-                Divider()
-                contextualActionButtons
-            }
-            if showsGlobalActions {
-                Divider()
-                footer
-            }
+            .padding(ExperienceSpacing.medium)
+            .frame(width: 290)
         }
-        .padding(ExperienceSpacing.medium)
-        .frame(width: 290)
     }
 
     @ViewBuilder
@@ -241,6 +250,8 @@ struct DetailPopoverView: View {
             return MetricFormat.bytesPerSecond(sample.value)
         case .sensors:
             return String(format: "%.1f°C", sample.value)
+        case .containers:
+            return "\(Int(sample.value.rounded()))"
         }
     }
 
@@ -404,6 +415,8 @@ struct DetailPopoverView: View {
                 }
             }
             return r
+        case .containers:
+            return []
         }
     }
 

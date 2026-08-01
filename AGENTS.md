@@ -24,7 +24,8 @@ may write in Turkish). Nothing from that chat leaks into the repo in another lan
   - `swift build`, `swift test`, `swift run mectrics-cli` (live terminal readout).
   - Builds in the **Swift 6 language mode** and must stay warning-free. `MetricProvider`
     requires `Sendable`; providers are `@unchecked Sendable` because the engine samples
-    them on one serial queue. Guard anything read outside that queue with a lock.
+    them on one serial queue. Guard anything read outside that queue with a lock, and
+    serialize any workload-adapter fetch API that clients can call directly.
 - `Mectrics/` — the menu bar app (SwiftUI + AppKit).
 - `project.yml` — XcodeGen project definition. **This is the source**; `Mectrics.xcodeproj`
   is generated. After editing `project.yml` **or adding/removing source files**, run
@@ -84,12 +85,16 @@ Do **not** commit: `Mectrics.xcodeproj/`, `DerivedData/`, `.build/` (see `.gitig
 
 - **Zero telemetry.** The only network calls allowed are (optional) update checks. No usage
   or hardware data ever leaves the device.
+- Local runtime integrations may use Unix-domain sockets only. They must never fall back to
+  TCP, invoke credential helpers, or shell out to a runtime CLI; requests need explicit time,
+  count, and response-size bounds.
 - Adaptive sampling: faster on AC, slower on battery; pause work that isn't visible —
   a sleeping display, a locked screen, and a switched-away session all count as invisible.
 - Keep the hot path allocation-free (the ring buffer is pre-allocated).
 - Targets: < 60 MB RAM, low/steady CPU, "Energy Impact: Low" in Activity Monitor.
 - `cost` decides how often a provider runs: `.light` every base cycle, `.medium`
-  (battery, disk) and `.heavy` (SMC/GPU/sensors) thinned by `SamplingRuntimePolicy`.
+  (battery, disk) and `.heavy` (SMC/GPU/sensors/local runtimes) thinned by
+  `SamplingRuntimePolicy`.
 - **Never hand AppKit a menu bar image that has not changed.** Assigning `button.image`
   invalidates the status item and round trips to the window server; it costs far more
   than drawing the image did. Status items compare their render inputs first.
@@ -101,6 +106,8 @@ Do **not** commit: `Mectrics.xcodeproj/`, `DerivedData/`, `.build/` (see `.gitig
 
 1. Add a `MetricProvider` in `Packages/MetricsKit/Sources/MetricsKit/Providers/`.
 2. Return `isAvailable = false` when the hardware/permission is absent (module auto-hides).
+   A dynamic local engine is the exception: keep the adapter registered and expose its
+   unavailable/inaccessible state without producing a numeric sample.
 3. Add it to `MetricsKit.coreProviders()`.
 4. Add menu-bar text in `MenuBarText` (+ a stable template in `MetricStatusItem`).
 5. Add popover rows + primary value in `DetailPopoverView` (localized labels).

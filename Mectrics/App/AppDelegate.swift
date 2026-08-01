@@ -145,6 +145,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.model.attentionLog.apply(update)
             self?.model.applyAlertUpdate(update)
         }
+        model.onSystemAlertRulesChanged = { [weak self] in
+            guard let self else { return }
+            self.systemConditions.evaluate(
+                readings: self.model.systemConditionReadings,
+                rules: self.model.systemAlertRules
+            )
+        }
 
         initializeWhatsNewBaselineIfNeeded()
 
@@ -469,7 +476,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 visible.insert(.sensors)
             case .gpu:
                 visible.formUnion([.gpu, .sensors])
-            case .sensors, .fans:
+            case .sensors, .fans, .containers:
                 visible.insert(id)
             default:
                 break

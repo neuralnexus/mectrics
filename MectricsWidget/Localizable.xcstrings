@@ -185,6 +185,16 @@
         }
       }
     },
+    "module.containers": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Containers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Contenedores"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Conteneurs"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Contêineres"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Контейнеры"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Konteynerler"}}
+      }
+    },
     "module.cpu": {
       "extractionState": "extracted_with_value",
       "localizations": {

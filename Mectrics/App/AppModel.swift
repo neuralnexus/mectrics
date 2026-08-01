@@ -13,12 +13,14 @@ final class AppModel {
     let engine: MetricsEngine
     let attentionLog = AttentionLogStore()
 
-    /// Core modules available on this machine (e.g. no battery on a desktop).
+    /// Modules whose provider capability exists on this machine. A dynamic local engine
+    /// can be temporarily unavailable while its module remains configurable.
     let availableModules: [MetricID]
     private let availableMetricIDs: Set<MetricID>
 
     /// The latest sample per module (read by the menu bar + popover).
     var latest: [MetricID: MetricSample] = [:]
+    private(set) var workloadSnapshot: WorkloadSnapshot?
 
     /// Consecutive provider attempts that returned no sample. Short interruptions keep
     /// the last valid value; repeated failures become an explicit error state.
@@ -78,6 +80,7 @@ final class AppModel {
     @ObservationIgnored var onOpenMetricDetail: ((MetricID) -> Void)?
 
     @ObservationIgnored var onEnergyGuardPreferenceChanged: (() -> Void)?
+    @ObservationIgnored var onSystemAlertRulesChanged: (() -> Void)?
 
     /// One-shot flag for the current onboarding experience. Versioning lets a
     /// substantially redesigned welcome appear once for existing users without
@@ -158,6 +161,7 @@ final class AppModel {
         didSet {
             persistSystemAlertRules()
             refreshActiveMetrics()
+            onSystemAlertRulesChanged?()
         }
     }
 
@@ -320,7 +324,14 @@ final class AppModel {
             consecutiveSamplingFailures[id] = 0
         }
         for id in report.failedMetricIDs {
-            consecutiveSamplingFailures[id, default: 0] += 1
+            let priorCount = consecutiveSamplingFailures[id, default: 0]
+            let additionalCount = report.failedAttemptCounts[id] ?? 1
+            consecutiveSamplingFailures[id] = priorCount > Int.max - additionalCount
+                ? Int.max
+                : priorCount + additionalCount
+        }
+        if let snapshot = report.workloadSnapshots[.containers] {
+            workloadSnapshot = snapshot
         }
         if availableTemperatureModules != previousTemperatureModules {
             onModulesChanged?()
@@ -340,6 +351,27 @@ final class AppModel {
         now: Date = Date()
     ) -> MetricDataState {
         let enabled = isEnabled ?? enabledModules.contains(id)
+        if id == .containers {
+            guard enabled else { return .disabled }
+            guard let workloadSnapshot else { return .collecting }
+            switch workloadSnapshot.availability {
+            case .available:
+                return MetricDataState.resolve(
+                    isAvailable: true,
+                    isEnabled: true,
+                    sample: latest[id],
+                    consecutiveFailures:
+                        consecutiveSamplingFailures[id, default: 0],
+                    now: now,
+                    staleAfter: 60
+                )
+            case .engineUnavailable:
+                return .unavailable
+            case .socketInaccessible, .timedOut, .responseTooLarge,
+                    .invalidResponse:
+                return .error
+            }
+        }
         return MetricDataState.resolve(
             isAvailable: availableMetricIDs.contains(id),
             isEnabled: enabled,
@@ -512,6 +544,14 @@ final class AppModel {
                 value: service
             )
         }
+        if let workloadSnapshot,
+           workloadSnapshot.availability == .available,
+           metricState(for: .containers, isEnabled: true) == .live {
+            readings[.containerHealth] = SystemConditionReading(
+                .containerHealth,
+                value: Double(workloadSnapshot.issueCount)
+            )
+        }
         return readings
     }
 
@@ -556,6 +596,10 @@ final class AppModel {
                 thresholdValue: 20 * 1_024 * 1_024 * 1_024
             ),
             .batteryService: SystemAlertRule(
+                enabled: false,
+                thresholdValue: 1
+            ),
+            .containerHealth: SystemAlertRule(
                 enabled: false,
                 thresholdValue: 1
             )

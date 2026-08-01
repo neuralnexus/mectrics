@@ -57,6 +57,30 @@ final class AttentionLogStoreTests: XCTestCase {
         XCTAssertTrue(store.events.isEmpty)
     }
 
+    func testCancelledPendingConditionLeavesNoAttentionEvent() {
+        let fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+        let store = AttentionLogStore(fileURL: fileURL)
+
+        store.apply(update(.pending, state: .pending, measured: 95))
+        store.apply(update(.cancelled, state: .normal, measured: 95))
+
+        XCTAssertTrue(store.events.isEmpty)
+    }
+
+    func testCancelledActiveConditionRecordsWhyMonitoringEnded() {
+        let fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+        let store = AttentionLogStore(fileURL: fileURL)
+
+        store.apply(update(.activated, state: .active, measured: 95))
+        store.apply(update(.cancelled, state: .normal, measured: 95))
+
+        XCTAssertEqual(store.events.count, 1)
+        XCTAssertEqual(store.events[0].recoveryResult, "cancelled")
+        XCTAssertTrue(store.events[0].isResolved)
+    }
+
     func testRetentionCapacityClearAndExportAreDeterministic() throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

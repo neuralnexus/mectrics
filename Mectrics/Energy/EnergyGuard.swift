@@ -190,7 +190,7 @@ final class EnergyGuardStateMachine {
         mode: EnergyGuardMode,
         visibleHeavyMetricIDs: Set<MetricID>
     ) -> EnergyGuardDecision {
-        let allHeavy: Set<MetricID> = [.sensors, .fans, .gpu]
+        let allHeavy: Set<MetricID> = [.sensors, .fans, .gpu, .containers]
         let policy: SamplingRuntimePolicy
         switch mode {
         case .normal:
@@ -324,7 +324,9 @@ final class EnergyGuardController: NSObject {
     }
 
     func updateVisibleHeavyMetrics(_ ids: Set<MetricID>) {
-        visibleHeavyMetricIDs = ids.intersection([.sensors, .fans, .gpu])
+        visibleHeavyMetricIDs = ids.intersection([
+            .sensors, .fans, .gpu, .containers
+        ])
         recompute()
     }
 

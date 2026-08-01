@@ -4,7 +4,7 @@ import Foundation
 ///
 /// - Periodically samples the registered providers on a serial background queue.
 /// - Writes results into the `MetricStore` (ring buffer / history).
-/// - Calls `onCycle` on the **main thread** after each cycle → UI update.
+/// - Coalesces pending UI delivery and calls `onCycle` on the **main thread**.
 ///
 /// UI-agnostic (does not import SwiftUI); the CLI and the app share the same engine.
 public final class MetricsEngine: @unchecked Sendable {
@@ -20,14 +20,18 @@ public final class MetricsEngine: @unchecked Sendable {
     /// `nil` samples every registered provider. The app sets an explicit subset so
     /// disabled modules do not consume power; the CLI keeps the default.
     private var activeMetricIDs: Set<MetricID>?
+    private let cycleReportLock = NSLock()
+    private var pendingCycleReport: SamplingCycleReport?
+    private var cycleReportDeliveryScheduled = false
 
     /// Called on the main thread after each sampling cycle.
     /// Parameter: the latest values of the metrics updated this cycle.
     public var onCycle: (@MainActor @Sendable ([MetricID: MetricSample]) -> Void)?
 
-    /// Called on the main thread after every cycle that attempted at least one
-    /// provider. Unlike `onCycle`, this also reports failed attempts so clients can
-    /// distinguish collecting, stale, and error states.
+    /// Called on the main thread after providers are attempted. When the main actor is
+    /// busy, pending passes are coalesced by metric instead of accumulating UI work.
+    /// Unlike `onCycle`, this also reports failed attempts so clients can distinguish
+    /// collecting, stale, and error states.
     public var onCycleReport: (@MainActor @Sendable (SamplingCycleReport) -> Void)?
 
     public init(store: MetricStore = MetricStore(),
@@ -134,6 +138,7 @@ public final class MetricsEngine: @unchecked Sendable {
             || cycleCount % max(1, runtimePolicy.heavyEveryNCycles) == 0
         var updated: [MetricID: MetricSample] = [:]
         var failed: Set<MetricID> = []
+        var workloadSnapshots: [MetricID: WorkloadSnapshot] = [:]
         var attemptedAnyProvider = false
 
         for provider in providers {
@@ -143,7 +148,15 @@ public final class MetricsEngine: @unchecked Sendable {
             if provider.cost == .medium && !runMedium { continue }
             if provider.cost == .heavy && !runHeavy { continue }
             attemptedAnyProvider = true
-            if let sample = provider.sample() {
+            let sample: MetricSample?
+            if let workloadProvider = provider as? any WorkloadProvider {
+                let result = workloadProvider.sampleWithSnapshot()
+                sample = result.sample
+                workloadSnapshots[provider.id] = result.snapshot
+            } else {
+                sample = provider.sample()
+            }
+            if let sample {
                 store.append(sample, for: provider.id)
                 updated[provider.id] = sample
             } else {
@@ -154,13 +167,56 @@ public final class MetricsEngine: @unchecked Sendable {
         guard attemptedAnyProvider else { return }
         let report = SamplingCycleReport(
             samples: updated,
-            failedMetricIDs: failed
+            failedMetricIDs: failed,
+            workloadSnapshots: workloadSnapshots
         )
-        Task { @MainActor [onCycle, onCycleReport] in
-            if !updated.isEmpty {
-                onCycle?(updated)
+        enqueueCycleReport(report)
+    }
+
+    private func enqueueCycleReport(_ report: SamplingCycleReport) {
+        let shouldSchedule = cycleReportLock.withLock {
+            if let pendingCycleReport {
+                self.pendingCycleReport = pendingCycleReport.coalescing(with: report)
+            } else {
+                pendingCycleReport = report
             }
-            onCycleReport?(report)
+            guard !cycleReportDeliveryScheduled else { return false }
+            cycleReportDeliveryScheduled = true
+            return true
+        }
+        guard shouldSchedule else { return }
+        Task { @MainActor [weak self] in
+            self?.deliverPendingCycleReport()
+        }
+    }
+
+    @MainActor
+    private func deliverPendingCycleReport() {
+        guard let report = cycleReportLock.withLock({ () -> SamplingCycleReport? in
+            guard let report = pendingCycleReport else {
+                cycleReportDeliveryScheduled = false
+                return nil
+            }
+            pendingCycleReport = nil
+            return report
+        }) else { return }
+
+        if !report.samples.isEmpty {
+            onCycle?(report.samples)
+        }
+        onCycleReport?(report)
+
+        let hasPendingReport = cycleReportLock.withLock {
+            guard pendingCycleReport != nil else {
+                cycleReportDeliveryScheduled = false
+                return false
+            }
+            return true
+        }
+        if hasPendingReport {
+            Task { @MainActor [weak self] in
+                self?.deliverPendingCycleReport()
+            }
         }
     }
 }

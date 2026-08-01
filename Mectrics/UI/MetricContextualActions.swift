@@ -23,7 +23,7 @@ enum MetricContextualAction: Equatable {
             return hasLocalAddress
                 ? [.networkSettings, .copyLocalAddress]
                 : [.networkSettings]
-        case .sensors, .fans:
+        case .sensors, .fans, .containers:
             return []
         }
     }

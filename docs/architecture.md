@@ -17,7 +17,7 @@ flowchart LR
     subgraph kit["MetricsKit — SwiftPM package, no UI and no localization"]
         direction TB
         SS["<b>SamplingScheduler</b><br/><i>adaptive, cost-aware</i>"]
-        PR["<b>MetricProvider</b> × 8<br/>CPU · Memory · Battery · Network · Disk<br/>GPU · Sensors · Fans"]
+        PR["<b>MetricProvider</b> × 9<br/>CPU · Memory · Battery · Network · Disk<br/>GPU · Sensors · Fans · Containers"]
         ST["<b>MetricStore</b><br/><i>pre-allocated ring buffer</i>"]
         SS --> PR --> ST
     end
@@ -74,6 +74,13 @@ protocol MetricProvider: AnyObject, Sendable {
     func sample() -> MetricSample?
 }
 
+protocol WorkloadProvider: MetricProvider {
+    var runtime: WorkloadRuntime { get }
+    var latestSnapshot: WorkloadSnapshot? { get }
+    func fetchSnapshot() -> WorkloadSnapshot
+    func sampleWithSnapshot() -> WorkloadSamplingResult
+}
+
 final class MetricStore {
     // A fixed-size ring buffer per metric, pre-allocated.
     func append(_ sample: MetricSample, for id: MetricID)
@@ -85,10 +92,21 @@ final class MetricStore {
 Providers are sampled on a single serial queue, which is why `MetricProvider` requires
 `Sendable` and the concrete providers are `@unchecked Sendable`: they wrap C-based
 Mach/IOKit state and own their synchronization. Anything read outside that queue must be
-guarded by a lock.
+guarded by a lock. The Docker adapter also serializes its public `fetchSnapshot()` entry
+point because an embedding client can call it independently of the engine; its latest
+immutable snapshot has a separate read lock.
 
 A provider that returns `isAvailable = false` is filtered out at registration, so its module
 disappears from the UI rather than showing an empty row.
+
+Local runtimes have dynamic availability, so the Containers module is the deliberate
+exception. Its Docker adapter remains selectable while `WorkloadSnapshot.availability`
+distinguishes a stopped engine, an inaccessible socket, timeout, oversized response, and
+invalid response. A numeric count sample is emitted only after a successful engine response;
+structured names, labels, paths, ports, and optional readings stay in the workload snapshot.
+The engine carries the sample and its exact workload snapshot in one cycle report so UI
+state cannot combine different attempts. If the main actor is busy, pending reports coalesce
+by metric while retaining the last valid sample and the number of subsequent failures.
 
 ### Where the numbers come from
 
@@ -103,6 +121,7 @@ disappears from the UI rather than showing an empty row.
 | GPU | IOKit accelerator "Device Utilization %"; VRAM via IORegistry | Keys differ across Apple Silicon generations. |
 | Temperature | SMC key reads grouped into CPU, GPU, and Memory hardware domains | The SMC key set differs per machine — treat every key as optional. |
 | Fans | SMC `F*Ac` keys | Some Macs have no fans at all. |
+| Containers | Docker Engine HTTP API over a local Unix-domain socket | CPU uses counter deltas across bounded one-shot reads. Metadata and stats are optional; there is no TCP or CLI fallback. |
 
 All of these are read-only. Reading sensors, SMC, fans, and GPU is restricted under the App
 Store sandbox, which is why full functionality requires direct distribution with a Developer
@@ -114,6 +133,8 @@ ID and notarization.
   icon and its health as two independent items.
 - CPU, Memory, and GPU can each contribute an independent temperature item when the Mac
   reports a recognized sensor for that hardware domain.
+- Containers contributes a stable-width running count. Its popover owns the structured
+  per-container view and never puts labels or local paths into the generic metric store.
 - Each item renders text plus an optional sparkline into an `NSImage` assigned to the button.
   This avoids subview layout, is pixel-precise, and adapts correctly to light and dark.
 - **Width stability is a hard rule.** Each component reserves a fixed text width from a
@@ -149,17 +170,25 @@ the widget is positioned as "at a glance" while the menu bar carries the real-ti
   menu bar — a sleeping display, a locked screen, and a switched-away session all count as
   asleep.
 - Cost classes are the scheduler's dial: `.light` runs on every base cycle, `.medium`
-  (battery, disk) and `.heavy` (SMC, GPU, sensors) are thinned by the intervals in
-  `SamplingRuntimePolicy`, which Energy Guard widens as conditions tighten.
+  (battery, disk) and `.heavy` (SMC, GPU, sensors, local runtimes) are thinned by the
+  intervals in `SamplingRuntimePolicy`, which Energy Guard widens as conditions tighten.
 - The hot path is allocation-free: the ring buffer is pre-allocated.
 - Providers copy the single IORegistry property they need rather than a whole property
   dictionary, and anything that reaches a system daemon (reclaimable disk space) runs on
   its own slow cadence.
+- Docker collection has a cycle-wide I/O deadline, per-request timeout, endpoint-specific
+  response caps, a retained-inspect cap, parser limits, and round-robin metadata/statistics
+  budgets. Decoding work is constrained by those byte and record limits rather than claimed
+  to be interruptible. CPU counters bridge one-shot reads; restart observations and
+  presented metadata/statistics have explicit time windows. Docker does not expose accurate
+  volume sizes cheaply, so the adapter reports mounts but leaves size and growth absent
+  rather than polling `df` or walking mounted filesystems.
 - Targets: under 60 MB RAM, low and steady CPU, "Energy Impact: Low" in Activity Monitor.
 
 ## Privacy and distribution
 
-- **Zero telemetry.** The only permitted network call is an explicit update check.
+- **Zero telemetry.** The only permitted external network call is an explicit update check.
+  Docker uses `AF_UNIX` local IPC only and ignores TCP endpoint configuration.
 - Release builds use Hardened Runtime, a Developer ID signature, notarization, and stapling.
 - The main app is not sandboxed — IOKit metric access requires it. The widget extension is
   sandboxed.
@@ -170,7 +199,8 @@ the widget is positioned as "at a glance" while the menu bar carries the real-ti
 ## Testing
 
 - `MetricsKitTests` covers computation correctness (Δbytes/Δt, CPU percentages) and store
-  behaviour, including concurrent reads and writes.
+  behaviour, including concurrent reads and writes. Docker tests use an injected fixture
+  transport and never depend on a live engine.
 - `MectricsTests` covers app-layer logic: alert rules, Energy Guard, the Attention Log,
   diagnostics export redaction, menu bar layout presets, and URL routing.
 - Hardware coverage is inherently manual: fanless machines, external displays, low battery,

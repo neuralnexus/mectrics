@@ -36,6 +36,526 @@
         }
       }
     },
+    "alert.system.containerHealth.body": {
+      "localizations": {
+        "en": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker reports %lld container needing attention."}}, "other": {"stringUnit": {"state": "translated", "value": "Docker reports %lld containers needing attention."}}}}},
+        "es": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker informa de %lld contenedor que necesita atención."}}, "other": {"stringUnit": {"state": "translated", "value": "Docker informa de %lld contenedores que necesitan atención."}}}}},
+        "fr": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker signale %lld conteneur nécessitant votre attention."}}, "other": {"stringUnit": {"state": "translated", "value": "Docker signale %lld conteneurs nécessitant votre attention."}}}}},
+        "pt-BR": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "O Docker informa %lld contêiner que precisa de atenção."}}, "other": {"stringUnit": {"state": "translated", "value": "O Docker informa %lld contêineres que precisam de atenção."}}}}},
+        "ru": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker сообщает о %lld контейнере, требующем внимания."}}, "few": {"stringUnit": {"state": "translated", "value": "Docker сообщает о %lld контейнерах, требующих внимания."}}, "many": {"stringUnit": {"state": "translated", "value": "Docker сообщает о %lld контейнерах, требующих внимания."}}, "other": {"stringUnit": {"state": "translated", "value": "Docker сообщает о %lld контейнерах, требующих внимания."}}}}},
+        "tr": {"variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "Docker ilgilenilmesi gereken %lld konteyner bildiriyor."}}}}}
+      }
+    },
+    "alert.system.containerHealth.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "A container needs attention"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Un contenedor necesita atención"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Un conteneur nécessite votre attention"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Um contêiner precisa de atenção"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Контейнер требует внимания"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Bir konteyner ilgilenmenizi gerektiriyor"}}
+      }
+    },
+    "alerts.containerHealth.current": {
+      "localizations": {
+        "en": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld container needs attention"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld containers need attention"}}}}},
+        "es": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld contenedor necesita atención"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld contenedores necesitan atención"}}}}},
+        "fr": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld conteneur nécessite votre attention"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld conteneurs nécessitent votre attention"}}}}},
+        "pt-BR": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld contêiner precisa de atenção"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld contêineres precisam de atenção"}}}}},
+        "ru": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld контейнер требует внимания"}}, "few": {"stringUnit": {"state": "translated", "value": "%lld контейнера требуют внимания"}}, "many": {"stringUnit": {"state": "translated", "value": "%lld контейнеров требуют внимания"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld контейнера требуют внимания"}}}}},
+        "tr": {"variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "%lld konteyner ilgilenmenizi gerektiriyor"}}}}}
+      }
+    },
+    "alerts.system.containerHealth": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "A container needs attention"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Un contenedor necesita atención"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Un conteneur nécessite votre attention"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Um contêiner precisa de atenção"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Контейнер требует внимания"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Bir konteyner ilgilenmenizi gerektiriyor"}}
+      }
+    },
+    "alerts.threshold.anyContainer": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "At least one"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Al menos uno"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Au moins un"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Pelo menos um"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Хотя бы один"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "En az bir"}}
+      }
+    },
+    "attention.trigger.containerHealth": {
+      "localizations": {
+        "en": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker reported %lld container needing attention"}}, "other": {"stringUnit": {"state": "translated", "value": "Docker reported %lld containers needing attention"}}}}},
+        "es": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker informó de %lld contenedor que necesita atención"}}, "other": {"stringUnit": {"state": "translated", "value": "Docker informó de %lld contenedores que necesitan atención"}}}}},
+        "fr": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker a signalé %lld conteneur nécessitant votre attention"}}, "other": {"stringUnit": {"state": "translated", "value": "Docker a signalé %lld conteneurs nécessitant votre attention"}}}}},
+        "pt-BR": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "O Docker informou %lld contêiner que precisa de atenção"}}, "other": {"stringUnit": {"state": "translated", "value": "O Docker informou %lld contêineres que precisam de atenção"}}}}},
+        "ru": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "Docker сообщил о %lld контейнере, требующем внимания"}}, "few": {"stringUnit": {"state": "translated", "value": "Docker сообщил о %lld контейнерах, требующих внимания"}}, "many": {"stringUnit": {"state": "translated", "value": "Docker сообщил о %lld контейнерах, требующих внимания"}}, "other": {"stringUnit": {"state": "translated", "value": "Docker сообщил о %lld контейнерах, требующих внимания"}}}}},
+        "tr": {"variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "Docker ilgilenilmesi gereken %lld konteyner bildirdi"}}}}}
+      }
+    },
+    "health.condition.containerHealth": {
+      "localizations": {
+        "en": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld container needs attention"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld containers need attention"}}}}},
+        "es": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld contenedor necesita atención"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld contenedores necesitan atención"}}}}},
+        "fr": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld conteneur nécessite votre attention"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld conteneurs nécessitent votre attention"}}}}},
+        "pt-BR": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld contêiner precisa de atenção"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld contêineres precisam de atenção"}}}}},
+        "ru": {"variations": {"plural": {"one": {"stringUnit": {"state": "translated", "value": "%lld контейнер требует внимания"}}, "few": {"stringUnit": {"state": "translated", "value": "%lld контейнера требуют внимания"}}, "many": {"stringUnit": {"state": "translated", "value": "%lld контейнеров требуют внимания"}}, "other": {"stringUnit": {"state": "translated", "value": "%lld контейнера требуют внимания"}}}}},
+        "tr": {"variations": {"plural": {"other": {"stringUnit": {"state": "translated", "value": "%lld konteyner ilgilenmenizi gerektiriyor"}}}}}
+      }
+    },
+    "module.containers": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Containers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Contenedores"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Conteneurs"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Contêineres"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Контейнеры"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Konteynerler"}}
+      }
+    },
+    "workload.collecting.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Waiting for the first bounded local API reading."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Esperando la primera lectura limitada de la API local."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "En attente de la première lecture limitée de l’API locale."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Aguardando a primeira leitura limitada da API local."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Ожидание первого ограниченного чтения локального API."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Yerel API’den ilk sınırlandırılmış okuma bekleniyor."}}
+      }
+    },
+    "workload.collecting.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Checking Docker"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Comprobando Docker"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Vérification de Docker"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Verificando o Docker"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Проверка Docker"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker denetleniyor"}}
+      }
+    },
+    "workload.cpu": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "CPU"}},
+        "es": {"stringUnit": {"state": "translated", "value": "CPU"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Processeur"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "CPU"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "ЦП"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "CPU"}}
+      }
+    },
+    "workload.detailsUnavailable.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Docker reported containers, but their metadata exceeded Mectrics’ safety limits."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Docker informó de contenedores, pero sus metadatos superaron los límites de seguridad de Mectrics."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Docker a signalé des conteneurs, mais leurs métadonnées ont dépassé les limites de sécurité de Mectrics."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O Docker informou contêineres, mas os metadados excederam os limites de segurança do Mectrics."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Docker сообщил о контейнерах, но их метаданные превысили безопасные ограничения Mectrics."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker konteyner bildirdi ancak meta verileri Mectrics’in güvenlik sınırlarını aştı."}}
+      }
+    },
+    "workload.detailsUnavailable.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Container details unavailable"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Detalles de contenedores no disponibles"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Détails des conteneurs indisponibles"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Detalhes dos contêineres indisponíveis"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Сведения о контейнерах недоступны"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Konteyner ayrıntıları kullanılamıyor"}}
+      }
+    },
+    "workload.empty.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Docker is available and currently has no containers."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Docker está disponible y no tiene contenedores actualmente."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Docker est disponible et ne contient actuellement aucun conteneur."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O Docker está disponível e não tem contêineres no momento."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Docker доступен, но сейчас контейнеров нет."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker kullanılabilir durumda ve şu anda konteyner yok."}}
+      }
+    },
+    "workload.empty.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No containers"}},
+        "es": {"stringUnit": {"state": "translated", "value": "No hay contenedores"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucun conteneur"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Nenhum contêiner"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Нет контейнеров"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Konteyner yok"}}
+      }
+    },
+    "workload.health": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Health"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Estado"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "État"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Integridade"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Состояние"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Sağlık"}}
+      }
+    },
+    "workload.health.healthy": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Healthy"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Saludable"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Opérationnel"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Íntegro"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Работоспособен"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Sağlıklı"}}
+      }
+    },
+    "workload.health.notConfigured": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "No health check"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Sin comprobación de estado"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Aucun contrôle d’état"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Sem verificação de integridade"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Проверка состояния не настроена"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Sağlık denetimi yok"}}
+      }
+    },
+    "workload.health.starting": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Starting"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Iniciándose"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Démarrage"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Iniciando"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Запускается"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Başlatılıyor"}}
+      }
+    },
+    "workload.health.unhealthy": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Unhealthy"}},
+        "es": {"stringUnit": {"state": "translated", "value": "No saludable"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Défaillant"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Não íntegro"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Неработоспособен"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Sağlıksız"}}
+      }
+    },
+    "workload.health.unknown": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Unknown"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desconocido"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Inconnu"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desconhecido"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Неизвестно"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Bilinmiyor"}}
+      }
+    },
+    "workload.image": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Image"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Imagen"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Image"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Imagem"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Образ"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "İmaj"}}
+      }
+    },
+    "workload.imageAge": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Image created"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Imagen creada"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Image créée"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Imagem criada"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Образ создан"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "İmaj oluşturuldu"}}
+      }
+    },
+    "workload.inaccessible.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Mectrics cannot read the local Docker Unix socket. It will not request credentials."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Mectrics no puede leer el socket Unix local de Docker. No solicitará credenciales."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Mectrics ne peut pas lire le socket Unix local de Docker. Aucune information d’identification ne sera demandée."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O Mectrics não consegue ler o socket Unix local do Docker. Ele não solicitará credenciais."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Mectrics не может прочитать локальный Unix-сокет Docker и не будет запрашивать учетные данные."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Mectrics yerel Docker Unix yuvasını okuyamıyor. Kimlik bilgisi istemeyecek."}}
+      }
+    },
+    "workload.inaccessible.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Docker socket is inaccessible"}},
+        "es": {"stringUnit": {"state": "translated", "value": "No se puede acceder al socket de Docker"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Le socket Docker est inaccessible"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O socket do Docker está inacessível"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Сокет Docker недоступен"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker yuvasına erişilemiyor"}}
+      }
+    },
+    "workload.invalid.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The local socket did not return a supported Docker API response."}},
+        "es": {"stringUnit": {"state": "translated", "value": "El socket local no devolvió una respuesta compatible de la API de Docker."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Le socket local n’a pas renvoyé de réponse compatible avec l’API Docker."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O socket local não retornou uma resposta compatível da API do Docker."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Локальный сокет не вернул поддерживаемый ответ API Docker."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Yerel yuva desteklenen bir Docker API yanıtı döndürmedi."}}
+      }
+    },
+    "workload.invalid.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Docker returned an invalid response"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Docker devolvió una respuesta no válida"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Docker a renvoyé une réponse non valide"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O Docker retornou uma resposta inválida"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Docker вернул недопустимый ответ"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker geçersiz bir yanıt döndürdü"}}
+      }
+    },
+    "workload.labels": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Labels"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Etiquetas"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Étiquettes"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Rótulos"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Метки"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Etiketler"}}
+      }
+    },
+    "workload.memory": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Memory"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Memoria"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Mémoire"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Memória"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Память"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Bellek"}}
+      }
+    },
+    "workload.openRepository": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Reveal Project Folder"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Mostrar carpeta del proyecto"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Afficher le dossier du projet"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Mostrar pasta do projeto"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Показать папку проекта"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Proje Klasörünü Göster"}}
+      }
+    },
+    "workload.partial": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Safety limits left some per-container details unavailable."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Los límites de seguridad impidieron obtener algunos detalles por contenedor."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Les limites de sécurité ont rendu certains détails par conteneur indisponibles."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Os limites de segurança deixaram alguns detalhes por contêiner indisponíveis."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Из-за ограничений безопасности некоторые сведения о контейнерах недоступны."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Güvenlik sınırları bazı konteyner ayrıntılarını kullanılamaz bıraktı."}}
+      }
+    },
+    "workload.ports": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Ports"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Puertos"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ports"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Portas"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Порты"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Bağlantı Noktaları"}}
+      }
+    },
+    "workload.project": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Project"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Proyecto"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Projet"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Projeto"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Проект"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Proje"}}
+      }
+    },
+    "workload.responseTooLarge.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The local API response exceeded Mectrics’ safety limit."}},
+        "es": {"stringUnit": {"state": "translated", "value": "La respuesta de la API local superó el límite de seguridad de Mectrics."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "La réponse de l’API locale a dépassé la limite de sécurité de Mectrics."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A resposta da API local excedeu o limite de segurança do Mectrics."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Ответ локального API превысил безопасный предел Mectrics."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Yerel API yanıtı Mectrics’in güvenlik sınırını aştı."}}
+      }
+    },
+    "workload.responseTooLarge.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Docker response was too large"}},
+        "es": {"stringUnit": {"state": "translated", "value": "La respuesta de Docker era demasiado grande"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "La réponse de Docker était trop volumineuse"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A resposta do Docker era grande demais"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Ответ Docker слишком велик"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker yanıtı çok büyüktü"}}
+      }
+    },
+    "workload.recentRestarts": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Restarts in 10 minutes"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Reinicios en 10 minutos"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Redémarrages en 10 minutes"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Reinicializações em 10 minutos"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Перезапуски за 10 минут"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "10 dakikadaki yeniden başlatmalar"}}
+      }
+    },
+    "workload.restarts": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Restarts"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Reinicios"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Redémarrages"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Reinicializações"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Перезапуски"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Yeniden Başlatmalar"}}
+      }
+    },
+    "workload.running": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "running"}},
+        "es": {"stringUnit": {"state": "translated", "value": "en ejecución"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "actifs"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "em execução"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "работают"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "çalışıyor"}}
+      }
+    },
+    "workload.service": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Service"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Servicio"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Service"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Serviço"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Сервис"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Servis"}}
+      }
+    },
+    "workload.state.created": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Created"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Creado"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Créé"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Criado"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Создан"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Oluşturuldu"}}
+      }
+    },
+    "workload.state.dead": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Dead"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Inactivo"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Inactif"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Inativo"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Неработающий"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Çalışmıyor"}}
+      }
+    },
+    "workload.state.exited": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Exited"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Finalizado"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Arrêté"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Encerrado"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Завершен"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Sonlandı"}}
+      }
+    },
+    "workload.state.paused": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Paused"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Pausado"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "En pause"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Pausado"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Приостановлен"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Duraklatıldı"}}
+      }
+    },
+    "workload.state.removing": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Removing"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Eliminándose"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Suppression"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Removendo"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Удаляется"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Kaldırılıyor"}}
+      }
+    },
+    "workload.state.restarting": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Restarting"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Reiniciándose"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Redémarrage"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Reiniciando"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Перезапускается"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Yeniden Başlatılıyor"}}
+      }
+    },
+    "workload.state.running": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Running"}},
+        "es": {"stringUnit": {"state": "translated", "value": "En ejecución"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Actif"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Em execução"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Работает"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Çalışıyor"}}
+      }
+    },
+    "workload.state.unknown": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Unknown"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Desconocido"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Inconnu"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Desconhecido"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Неизвестно"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Bilinmiyor"}}
+      }
+    },
+    "workload.timeout.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "The bounded local API request reached its time limit."}},
+        "es": {"stringUnit": {"state": "translated", "value": "La solicitud limitada de la API local alcanzó su tiempo máximo."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "La requête limitée de l’API locale a atteint son délai maximal."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "A solicitação limitada da API local atingiu seu tempo máximo."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Ограниченный запрос к локальному API превысил отведенное время."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Sınırlandırılmış yerel API isteği zaman sınırına ulaştı."}}
+      }
+    },
+    "workload.timeout.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Docker did not respond"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Docker no respondió"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Docker n’a pas répondu"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O Docker não respondeu"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Docker не ответил"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker yanıt vermedi"}}
+      }
+    },
+    "workload.unavailable.reason": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Start Docker to see local containers. No zero values are assumed while the engine is stopped."}},
+        "es": {"stringUnit": {"state": "translated", "value": "Inicia Docker para ver los contenedores locales. No se suponen valores cero mientras el motor está detenido."}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Démarrez Docker pour afficher les conteneurs locaux. Aucune valeur nulle n’est supposée lorsque le moteur est arrêté."}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Inicie o Docker para ver os contêineres locais. Nenhum valor zero é presumido enquanto o mecanismo está parado."}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Запустите Docker, чтобы увидеть локальные контейнеры. Когда движок остановлен, нулевые значения не подставляются."}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Yerel konteynerleri görmek için Docker’ı başlatın. Motor durmuşken sıfır değer varsayılmaz."}}
+      }
+    },
+    "workload.unavailable.title": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Docker is unavailable"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Docker no está disponible"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Docker est indisponible"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "O Docker está indisponível"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Docker недоступен"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Docker kullanılamıyor"}}
+      }
+    },
+    "workload.volumes": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Volumes"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Volúmenes"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Volumes"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Volumes"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Тома"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "Birimler"}}
+      }
+    },
     "%@, %@": {
       "localizations": {
         "en": {
@@ -2505,6 +3025,16 @@
         }
       }
     },
+    "attention.duration.cancelled": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Monitoring ended after %@"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Supervisión finalizada tras %@"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Surveillance terminée après %@"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Monitoramento encerrado após %@"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Наблюдение завершено через %@"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "İzleme %@ sonra sona erdi"}}
+      }
+    },
     "attention.duration.ongoing": {
       "extractionState": "extracted_with_value",
       "localizations": {
@@ -2913,6 +3443,16 @@
             "value": "Etkin"
           }
         }
+      }
+    },
+    "attention.state.cancelled": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Monitoring ended"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Supervisión finalizada"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Surveillance terminée"}},
+        "pt-BR": {"stringUnit": {"state": "translated", "value": "Monitoramento encerrado"}},
+        "ru": {"stringUnit": {"state": "translated", "value": "Наблюдение завершено"}},
+        "tr": {"stringUnit": {"state": "translated", "value": "İzleme sona erdi"}}
       }
     },
     "attention.state.pending": {

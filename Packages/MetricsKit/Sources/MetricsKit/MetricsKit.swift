@@ -2,9 +2,9 @@ import Foundation
 
 /// Public convenience surface of the package.
 public enum MetricsKit {
-    /// All implemented providers. Unavailable modules (e.g. no battery on a desktop,
-    /// no fans on a fanless machine) are filtered out by the engine at registration
-    /// time.
+    /// All implemented providers. Statically unavailable modules (e.g. no battery on a
+    /// desktop, no fans on a fanless machine) are filtered out by the engine at
+    /// registration time. Dynamic local-engine state is reported after registration.
     public static func coreProviders() -> [MetricProvider] {
         [
             CPUProvider(),       // Phase 1
@@ -14,7 +14,8 @@ public enum MetricsKit {
             DiskProvider(),      // Phase 2
             GPUProvider(),       // Phase 3
             SensorsProvider(),   // Phase 3
-            FansProvider()       // Phase 3
+            FansProvider(),      // Phase 3
+            DockerWorkloadProvider()
         ]
     }
 
@@ -72,6 +73,22 @@ public enum MetricFormat {
         // Mantissa is now in 1...999.
         if v >= 10 { return String(format: "%.0f%@", v, units[i]) }   // 10–999 → "35K", "999K"
         return String(format: "%.1f%@", v, units[i])                  // 1.0–9.9 → "1.2K", "9.9M"
+    }
+
+    /// Bounded count for fixed-width status items. Values below 1,000 stay exact;
+    /// larger values are an explicit lower bound rather than a silently rounded count.
+    public static func compactCount(_ value: Double) -> String {
+        guard value.isFinite else { return "–" }
+        var scaled = floor(max(value, 0))
+        guard scaled >= 1_000 else { return String(format: "%.0f", scaled) }
+        let units = ["K", "M", "B", "T"]
+        scaled /= 1_000
+        var unit = 0
+        while scaled >= 1_000 && unit < units.count - 1 {
+            scaled /= 1_000
+            unit += 1
+        }
+        return "\(Int(min(scaled, 999)))\(units[unit])+"
     }
 
     /// ASCII sparkline — used by the CLI demo and tests.

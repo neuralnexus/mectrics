@@ -15,7 +15,7 @@
   <img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-8957e5?style=flat-square">
 </p>
 
-<p><b>CPU · Memory · Battery · Network · Disk · GPU · Temperature · Fans</b><br>
+<p><b>CPU · Memory · Battery · Network · Disk · GPU · Temperature · Fans · Containers</b><br>
 live in your menu bar — readable at a glance, and the bar never jumps around.</p>
 
 <p><a href="https://mectrics.app"><b>mectrics.app</b></a></p>
@@ -43,7 +43,7 @@ It is built around three commitments:
 | 📐 **Stable in the menu bar** | Items reserve a fixed width, so values change without anything shifting sideways. |
 
 <div align="center">
-  <a href="https://github.com/farukkamcici/mectrics/releases/latest/download/Mectrics.dmg"><b>⬇︎ Download Mectrics 1.2.0</b></a><br>
+  <a href="https://github.com/farukkamcici/mectrics/releases/latest/download/Mectrics.dmg"><b>⬇︎ Download Mectrics 1.3.0</b></a><br>
   <sub>macOS 15+ · signed and notarized · 3.8 MB</sub>
 </div>
 
@@ -54,7 +54,9 @@ It is built around three commitments:
 </div>
 
 Unavailable hardware hides itself — no Fans module on a fanless MacBook Air, no Battery on
-a Mac mini. **A missing reading shows a dash, never a fabricated `0`.**
+a Mac mini. Docker is different: the optional Containers module remains available to add,
+but clearly says when the engine is stopped or its socket cannot be read. **A missing reading
+shows a dash, never a fabricated `0`.**
 
 | Module | What you can put in the menu bar | Sparkline |
 |---|---|---|
@@ -65,6 +67,7 @@ a Mac mini. **A missing reading shows a dash, never a fabricated `0`.**
 | **Network** | Stacked ↓/↑ activity, download only, upload only | — |
 | **Disk** | Usage %, ring, used, free | — |
 | **Fans** | Fastest fan RPM | — |
+| **Containers** | Running container count | — |
 
 Sparklines are drawn for the three metrics where a trend is genuinely informative. The rest
 show a value, because a chart of your disk's fill level is decoration.
@@ -74,7 +77,10 @@ health side by side. You pick components by clicking a live preview chip in the 
 builder, so you choose from what you can actually see. Each popover adds the detail behind
 the value: per-core load and top processes for CPU, swap and pressure for Memory,
 hardware temperature for CPU, Memory, and GPU when the Mac reports it, read/write
-throughput for Disk, and so on.
+throughput for Disk, and so on. The Containers popover reads Docker through its local Unix
+socket and shows CPU, memory, health, restart count, image age, ports, Compose metadata,
+labels, and mounts when Docker actually reports them. It never runs the Docker CLI, asks for
+credentials, or estimates a volume size by walking files.
 
 <table>
 <tr>
@@ -171,8 +177,9 @@ Full setup notes, including code signing, are in [`CONTRIBUTING.md`](CONTRIBUTIN
 ## Privacy
 
 Zero telemetry — not "anonymized", not "opt-out". No usage data, hardware information,
-metric history, or alert configuration ever leaves the device. Every number comes from a
-local, read-only system interface.
+metric history, container metadata, or alert configuration ever leaves the device. Every
+number comes from a local, read-only system interface or Docker's local Unix socket. The
+Docker integration has no TCP fallback.
 
 The single network request the app can make is an update check, and only when you choose
 **Check for Updates…**. Read the full statement in [`PRIVACY.md`](PRIVACY.md).

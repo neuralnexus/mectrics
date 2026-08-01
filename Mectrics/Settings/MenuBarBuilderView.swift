@@ -270,7 +270,9 @@ struct MenuBarBuilderView: View {
 
     @ViewBuilder
     private func preview(_ id: MetricID, _ component: MenuBarComponent) -> some View {
-        if model.latest[id] != nil {
+        if model.latest[id] != nil,
+           id != .containers
+            || model.workloadSnapshot?.availability == .available {
             componentPreview(id, component)
         } else {
             let state = previewState(id)

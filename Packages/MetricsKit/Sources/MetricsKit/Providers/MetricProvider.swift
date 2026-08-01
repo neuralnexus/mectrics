@@ -10,8 +10,9 @@ import Foundation
 public protocol MetricProvider: AnyObject, Sendable {
     var id: MetricID { get }
 
-    /// Is this hardware/permission available on this machine?
-    /// (e.g. a fanless MacBook Air has no fans.)
+    /// Is this provider capability statically available on this machine?
+    /// (e.g. a fanless MacBook Air has no fans.) Dynamic local services stay available
+    /// here and report their connection state through their domain snapshot.
     var isAvailable: Bool { get }
 
     /// Cost class used by the scheduler to decide sampling frequency.

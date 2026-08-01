@@ -139,7 +139,7 @@ private struct AttentionLogView: View {
                 HStack {
                     Text(eventTitle(event))
                         .font(.headline)
-                    Text(event.state.localizedAttentionName)
+                    Text(eventStateName(event))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -157,7 +157,7 @@ private struct AttentionLogView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(eventTitle(event))
         .accessibilityValue(
-            "\(event.severity.localizedName), \(event.state.localizedAttentionName), \(triggerSummary(event)), \(durationSummary(event))"
+            "\(event.severity.localizedName), \(eventStateName(event)), \(triggerSummary(event)), \(durationSummary(event))"
         )
     }
 
@@ -177,6 +177,11 @@ private struct AttentionLogView: View {
             return String(
                 localized: "attention.trigger.batteryService",
                 defaultValue: "macOS reported that battery service is recommended"
+            )
+        case SystemAlertSignal.containerHealth.conditionKey:
+            return String(
+                localized: "attention.trigger.containerHealth",
+                defaultValue: "Docker containers needing attention: \(Int(event.observedValue.rounded()))"
             )
         default:
             break
@@ -204,6 +209,16 @@ private struct AttentionLogView: View {
         return event.metricID.localizedName
     }
 
+    private func eventStateName(_ event: AttentionEvent) -> String {
+        guard event.recoveryResult == "cancelled" else {
+            return event.state.localizedAttentionName
+        }
+        return String(
+            localized: "attention.state.cancelled",
+            defaultValue: "Monitoring ended"
+        )
+    }
+
     private func energyGuardMode(_ value: Double) -> EnergyGuardMode {
         switch Int(value) {
         case 1: return .reduced
@@ -220,6 +235,12 @@ private struct AttentionLogView: View {
             )
         }
         let duration = Duration.seconds(endedAt.timeIntervalSince(event.startedAt))
+        if event.recoveryResult == "cancelled" {
+            return String(
+                localized: "attention.duration.cancelled",
+                defaultValue: "Monitoring ended after \(duration.formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated)))"
+            )
+        }
         return String(
             localized: "attention.duration.recovered",
             defaultValue: "Recovered after \(duration.formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated)))"

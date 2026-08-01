@@ -192,6 +192,113 @@ final class MetricsKitTests: XCTestCase {
         engine.stop()
     }
 
+    func testCycleReportCarriesTheSnapshotFromTheSameProviderAttempt() {
+        let expectation = expectation(description: "workload snapshot")
+        let provider = SnapshotTestProvider()
+        let engine = MetricsEngine(
+            policy: SamplingPolicy(
+                onACInterval: 10,
+                onBatteryInterval: 10,
+                heavyEveryNCycles: 1
+            )
+        )
+        engine.register([provider])
+        engine.setActiveMetrics([.containers])
+        engine.onCycleReport = { report in
+            let sample = report.samples[.containers]
+            let snapshot = report.workloadSnapshots[.containers]
+            XCTAssertEqual(sample?.timestamp, snapshot?.capturedAt)
+            XCTAssertEqual(snapshot?.runningCount, 1)
+            expectation.fulfill()
+        }
+
+        engine.start()
+        wait(for: [expectation], timeout: 2)
+        engine.stop()
+    }
+
+    func testCycleReportCoalescingKeepsLatestAttemptsAndFailureCount() {
+        let firstSnapshot = WorkloadSnapshot(
+            capturedAt: Date(timeIntervalSince1970: 1),
+            availability: .available,
+            totalCount: 1
+        )
+        let secondSnapshot = WorkloadSnapshot(
+            capturedAt: Date(timeIntervalSince1970: 2),
+            availability: .available,
+            totalCount: 2
+        )
+        let first = SamplingCycleReport(
+            samples: [:],
+            failedMetricIDs: [.cpu],
+            workloadSnapshots: [.containers: firstSnapshot]
+        )
+        let second = SamplingCycleReport(
+            samples: [
+                .memory: MetricSample(value: 0.5),
+                .containers: MetricSample(value: 2, unit: .count)
+            ],
+            failedMetricIDs: [.cpu],
+            workloadSnapshots: [.containers: secondSnapshot]
+        )
+
+        let merged = first.coalescing(with: second)
+
+        XCTAssertEqual(merged.failedMetricIDs, [.cpu])
+        XCTAssertEqual(merged.failedAttemptCounts[.cpu], 2)
+        XCTAssertEqual(merged.samples[.memory]?.value, 0.5)
+        XCTAssertEqual(merged.workloadSnapshots[.containers], secondSnapshot)
+    }
+
+    func testCycleReportCoalescingPreservesASampleBeforeFailure() {
+        let sample = MetricSample(
+            timestamp: Date(timeIntervalSince1970: 1),
+            value: 0.5
+        )
+        let successful = SamplingCycleReport(
+            samples: [.cpu: sample],
+            failedMetricIDs: []
+        )
+        let failed = SamplingCycleReport(
+            samples: [:],
+            failedMetricIDs: [.cpu]
+        )
+
+        let merged = successful.coalescing(with: failed)
+
+        XCTAssertEqual(merged.samples[.cpu], sample)
+        XCTAssertEqual(merged.failedAttemptCounts[.cpu], 1)
+    }
+
+    func testEngineBoundsPendingReportsWhileMainActorIsBusy() {
+        XCTAssertTrue(Thread.isMainThread)
+        let provider = BurstTestProvider()
+        let deliveries = LockedCounter()
+        let engine = MetricsEngine()
+        engine.register([provider])
+        engine.setActiveMetrics([.cpu])
+        engine.onCycleReport = { _ in deliveries.increment() }
+
+        for _ in 0..<20 {
+            engine.requestRefresh()
+        }
+        for _ in 0..<20 {
+            XCTAssertEqual(
+                provider.sampleDidFinish.wait(timeout: .now() + 2),
+                .success
+            )
+        }
+
+        let drained = expectation(description: "main actor drained")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            drained.fulfill()
+        }
+        wait(for: [drained], timeout: 2)
+
+        XCTAssertEqual(deliveries.value, 1)
+        engine.stop()
+    }
+
     func testExplicitRefreshReadsProvidersTheRuntimePolicyHeldBack() {
         let heavy = HeavyTestProvider()
         let engine = MetricsEngine()
@@ -388,6 +495,17 @@ final class MetricsKitTests: XCTestCase {
         XCTAssertEqual(MetricFormat.compactRate(2048), "2.0K")
     }
 
+    func testCompactCountIsBoundedAndMarksApproximation() {
+        XCTAssertEqual(MetricFormat.compactCount(0), "0")
+        XCTAssertEqual(MetricFormat.compactCount(999), "999")
+        XCTAssertEqual(MetricFormat.compactCount(1_000), "1K+")
+        XCTAssertEqual(MetricFormat.compactCount(999_999), "999K+")
+        XCTAssertLessThanOrEqual(
+            MetricFormat.compactCount(Double(Int.max)).count,
+            "999K+".count
+        )
+    }
+
     func testGPUProviderSampleIsNormalized() {
         // Hardware-dependent: only assert when an accelerator publishes statistics
         // (true on every Apple Silicon Mac; may be false in a VM/CI box).
@@ -485,5 +603,68 @@ private final class FailingTestProvider: MetricProvider {
     let id = MetricID.cpu
     func sample() -> MetricSample? {
         nil
+    }
+}
+
+private final class BurstTestProvider: MetricProvider, @unchecked Sendable {
+    let id = MetricID.cpu
+    let sampleDidFinish = DispatchSemaphore(value: 0)
+
+    func sample() -> MetricSample? {
+        sampleDidFinish.signal()
+        return MetricSample(value: 0.5)
+    }
+}
+
+private final class LockedCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+
+    var value: Int {
+        lock.withLock { count }
+    }
+
+    func increment() {
+        lock.withLock { count += 1 }
+    }
+}
+
+private final class SnapshotTestProvider: WorkloadProvider,
+    @unchecked Sendable {
+    let id = MetricID.containers
+    let runtime = WorkloadRuntime.docker
+
+    private let lock = NSLock()
+    private var snapshot: WorkloadSnapshot?
+
+    var latestSnapshot: WorkloadSnapshot? {
+        lock.lock()
+        defer { lock.unlock() }
+        return snapshot
+    }
+
+    func fetchSnapshot() -> WorkloadSnapshot {
+        let value = WorkloadSnapshot(
+            capturedAt: Date(),
+            availability: .available,
+            totalCount: 1,
+            runningCount: 1
+        )
+        lock.lock()
+        snapshot = value
+        lock.unlock()
+        return value
+    }
+
+    func sampleWithSnapshot() -> WorkloadSamplingResult {
+        let snapshot = fetchSnapshot()
+        return WorkloadSamplingResult(
+            sample: MetricSample(
+                timestamp: snapshot.capturedAt,
+                value: Double(snapshot.runningCount),
+                unit: .count
+            ),
+            snapshot: snapshot
+        )
     }
 }

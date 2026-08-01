@@ -7,9 +7,10 @@ import MetricsKit
 
 let store = MetricStore(capacity: 60)
 let engine = MetricsEngine(store: store, policy: SamplingPolicy(onACInterval: 1.0))
-engine.register(MetricsKit.coreProviders())
+let providers = MetricsKit.coreProviders()
+engine.register(providers)
 
-func render(_ latest: [MetricID: MetricSample]) {
+func render(workloadSnapshot: WorkloadSnapshot?) {
     // Clear the terminal and move to the top.
     print("\u{1B}[2J\u{1B}[H", terminator: "")
     print("mectrics: live system metrics (Ctrl-C to quit)\n")
@@ -82,11 +83,36 @@ func render(_ latest: [MetricID: MetricSample]) {
         print("Fans    (fanless machine)")
     }
 
+    if let snapshot = workloadSnapshot {
+        switch snapshot.availability {
+        case .available:
+            print(
+                "Docker  \(snapshot.runningCount)/\(snapshot.totalCount) running  issues \(snapshot.issueCount)"
+            )
+        case .engineUnavailable:
+            print("Docker  (engine unavailable)")
+        case .socketInaccessible:
+            print("Docker  (socket inaccessible)")
+        case .timedOut:
+            print("Docker  (request timed out)")
+        case .responseTooLarge:
+            print("Docker  (response exceeded safety limit)")
+        case .invalidResponse:
+            print("Docker  (invalid local API response)")
+        }
+    } else {
+        print("Docker  (checking local engine)")
+    }
+
     print("\nSampling: 1s · MetricsKit running ✓")
 }
 
-engine.onCycle = { latest in
-    render(latest)
+var latestWorkloadSnapshot: WorkloadSnapshot?
+engine.onCycleReport = { report in
+    if let snapshot = report.workloadSnapshots[.containers] {
+        latestWorkloadSnapshot = snapshot
+    }
+    render(workloadSnapshot: latestWorkloadSnapshot)
 }
 
 engine.start()
