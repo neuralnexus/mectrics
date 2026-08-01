@@ -19,6 +19,7 @@ enum AlertConditionTransition: Equatable {
     case pending
     case activated
     case recovered
+    case cancelled
 }
 
 struct AlertConditionUpdate: Equatable {

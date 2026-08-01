@@ -81,6 +81,7 @@ enum ApplicationRoute: Equatable, Sendable {
         .disk,
         .gpu,
         .sensors,
-        .fans
+        .fans,
+        .containers
     ]
 }

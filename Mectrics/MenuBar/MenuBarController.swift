@@ -97,8 +97,13 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             } else {
                 samples = []
             }
+            let state = model.metricState(for: id, isEnabled: true)
+            let presentedSample = id == .containers
+                && model.workloadSnapshot?.availability != .available
+                ? nil
+                : sample
             statusItem.update(
-                visual: sample.map {
+                visual: presentedSample.map {
                     MenuBarText.visual(
                         for: id,
                         component: statusItem.component,
@@ -106,7 +111,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
                         temperature: model.temperature(for: id)
                     )
                 },
-                state: model.metricState(for: id, isEnabled: true),
+                state: state,
                 samples: samples,
                 accent: accent,
                 showIcon: model.showMenuBarIcons

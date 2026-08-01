@@ -311,12 +311,9 @@ struct CompactHealthPopoverView: View {
     }
 
     private func moduleValue(_ id: MetricID) -> String {
-        guard let sample = model.latest[id] else {
-            return model.metricState(
-                for: id,
-                isEnabled: true
-            ).localizedName
-        }
+        let state = model.metricState(for: id, isEnabled: true)
+        guard state == .live else { return state.localizedName }
+        guard let sample = model.latest[id] else { return state.localizedName }
         return CompactHealthValue.text(for: sample)
     }
 }
@@ -381,6 +378,11 @@ private extension ActiveAlertCondition {
             return String(
                 localized: "health.condition.batteryService",
                 defaultValue: "macOS recommends battery service"
+            )
+        case SystemAlertSignal.containerHealth.conditionKey:
+            return String(
+                localized: "health.condition.containerHealth",
+                defaultValue: "Containers needing attention: \(Int(measuredValue.rounded()))"
             )
         default:
             let value = unit == .celsius

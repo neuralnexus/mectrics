@@ -61,6 +61,9 @@ final class EnergyGuardTests: XCTestCase {
         XCTAssertTrue(
             protected.runtimePolicy.pausedMetricIDs.contains(.fans)
         )
+        XCTAssertTrue(
+            protected.runtimePolicy.pausedMetricIDs.contains(.containers)
+        )
 
         let reduced = EnergyGuardStateMachine.decision(
             mode: .reduced,

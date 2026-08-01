@@ -2,7 +2,8 @@ import Foundation
 import MetricsKit
 import UserNotifications
 
-/// Conditions macOS reports directly, rather than thresholds on a sampled value.
+/// Operational conditions reported directly, rather than percentage thresholds on a
+/// sampled value.
 ///
 /// Kernel memory pressure and thermal state were removed: they are power-user
 /// concepts that most people cannot act on, and each duplicated a rule that is
@@ -10,18 +11,20 @@ import UserNotifications
 enum SystemAlertSignal: String, Codable, CaseIterable, Hashable {
     case diskAvailableCapacity
     case batteryService
+    case containerHealth
 
     var metricID: MetricID {
         switch self {
         case .diskAvailableCapacity: return .disk
         case .batteryService: return .battery
+        case .containerHealth: return .containers
         }
     }
 
     var unit: MetricUnit {
         switch self {
         case .diskAvailableCapacity: return .bytes
-        case .batteryService: return .count
+        case .batteryService, .containerHealth: return .count
         }
     }
 
@@ -75,6 +78,7 @@ final class SystemConditionMonitor {
     private var lastFired: [SystemAlertSignal: Date] = [:]
     private var violationStartedAt: [SystemAlertSignal: Date] = [:]
     private var states: [SystemAlertSignal: AlertConditionState] = [:]
+    private var lastReadings: [SystemAlertSignal: SystemConditionReading] = [:]
     private let notificationHandler: NotificationHandler
 
     init(notificationHandler: NotificationHandler? = nil) {
@@ -92,9 +96,12 @@ final class SystemConditionMonitor {
     ) {
         for (signal, rule) in rules where rule.enabled {
             guard let reading = readings[signal] else {
-                clearUnavailable(signal)
+                // Missing data cannot satisfy a duration. Cancel a pending window,
+                // but keep an activated incident open until a real reading resolves it.
+                cancelPendingIfNeeded(signal: signal, rule: rule)
                 continue
             }
+            lastReadings[signal] = reading
 
             guard Self.isViolating(reading, threshold: rule.thresholdValue) else {
                 recoverIfNeeded(
@@ -142,7 +149,7 @@ final class SystemConditionMonitor {
             rules.compactMap { $0.value.enabled ? $0.key : nil }
         )
         for signal in Set(states.keys).subtracting(enabledSignals) {
-            clearUnavailable(signal)
+            clearUnavailable(signal, rule: rules[signal])
         }
     }
 
@@ -153,7 +160,7 @@ final class SystemConditionMonitor {
         switch reading.signal {
         case .diskAvailableCapacity:
             return reading.value <= threshold
-        case .batteryService:
+        case .batteryService, .containerHealth:
             return reading.value >= threshold
         }
     }
@@ -178,9 +185,45 @@ final class SystemConditionMonitor {
         ))
     }
 
-    private func clearUnavailable(_ signal: SystemAlertSignal) {
+    private func cancelPendingIfNeeded(
+        signal: SystemAlertSignal,
+        rule: SystemAlertRule
+    ) {
+        guard state(for: signal) == .pending,
+              let reading = lastReadings[signal]
+        else { return }
+        let startedAt = violationStartedAt[signal]
         violationStartedAt[signal] = nil
-        states[signal] = .normal
+        emit(
+            .normal,
+            transition: .cancelled,
+            signal: signal,
+            reading: reading,
+            rule: rule,
+            startedAt: startedAt
+        )
+    }
+
+    private func clearUnavailable(
+        _ signal: SystemAlertSignal,
+        rule: SystemAlertRule?
+    ) {
+        let priorState = state(for: signal)
+        let startedAt = violationStartedAt[signal]
+        violationStartedAt[signal] = nil
+        if priorState != .normal, let rule, let reading = lastReadings[signal] {
+            emit(
+                .normal,
+                transition: .cancelled,
+                signal: signal,
+                reading: reading,
+                rule: rule,
+                startedAt: startedAt
+            )
+        } else {
+            states[signal] = .normal
+        }
+        lastReadings[signal] = nil
     }
 
     private func emit(
@@ -258,6 +301,11 @@ private extension SystemAlertSignal {
                 localized: "alert.system.batteryService.title",
                 defaultValue: "Battery service is recommended"
             )
+        case .containerHealth:
+            return String(
+                localized: "alert.system.containerHealth.title",
+                defaultValue: "A container needs attention"
+            )
         }
     }
 
@@ -272,6 +320,11 @@ private extension SystemAlertSignal {
             return String(
                 localized: "alert.system.batteryService.body",
                 defaultValue: "macOS reports that the battery needs service."
+            )
+        case .containerHealth:
+            return String(
+                localized: "alert.system.containerHealth.body",
+                defaultValue: "Docker containers needing attention: \(Int(value.rounded()))."
             )
         }
     }

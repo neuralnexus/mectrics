@@ -14,7 +14,9 @@ this repository. Please read it before your first pull request — it is short.
    value that grows a digit must not push its neighbours.
 3. **Absence is not zero.** When a reading is unavailable, render a dash. Never fabricate
    `0%` and never offer a component this Mac cannot report.
-4. **Zero telemetry.** The only network call the app may make is an explicit update check.
+4. **Zero telemetry.** The only external network call the app may make is an explicit update
+   check. Local runtime adapters are restricted to bounded Unix-domain socket IPC and may
+   never fall back to TCP or credential helpers.
 5. **`project.yml` is the source.** `Mectrics.xcodeproj` is generated output and is not
    committed. Run `xcodegen generate` after adding or removing files.
 
@@ -80,7 +82,8 @@ The full recipe is in [`AGENTS.md` §6](AGENTS.md#6-adding-a-metric-provider). I
 
 1. Add a `MetricProvider` under `Packages/MetricsKit/Sources/MetricsKit/Providers/`.
 2. Return `isAvailable = false` when the hardware or permission is absent — the module then
-   hides itself automatically.
+   hides itself automatically. Dynamic local engines remain registered and expose their
+   connection state separately instead.
 3. Register it in `MetricsKit.coreProviders()`.
 4. Add menu bar text in `MenuBarText` plus a stable width template in `MetricStatusItem`.
 5. Add popover rows and a primary value in `DetailPopoverView`, with localized labels.
@@ -89,6 +92,12 @@ The full recipe is in [`AGENTS.md` §6](AGENTS.md#6-adding-a-metric-provider). I
 Providers are sampled on one serial queue and declare a `cost` (`light` / `medium` /
 `heavy`). SMC, GPU, and sensor work is `heavy` and is sampled less often — respect that
 budget; a provider that blocks the queue degrades every other module.
+
+Workload adapters implement the separate UI-independent `WorkloadProvider` contract. Keep
+runtime fields optional, distinguish an unavailable engine from an inaccessible socket, and
+serialize direct fetches because clients can call them outside the engine queue. Use injected
+transports plus fixtures in tests. Runtime CLIs, TCP endpoints, filesystem walks for volume
+size, and live-daemon test dependencies are not accepted.
 
 ## Adding a translation
 

@@ -271,8 +271,14 @@ struct AlertsSettingsTab: View {
 
     private func isSignalAvailable(_ signal: SystemAlertSignal) -> Bool {
         // The battery service signal only exists on Macs whose battery reports one.
-        signal != .batteryService
-            || model.systemConditionReadings[.batteryService] != nil
+        switch signal {
+        case .batteryService:
+            return model.systemConditionReadings[.batteryService] != nil
+        case .containerHealth:
+            return model.availableModules.contains(.containers)
+        case .diskAvailableCapacity:
+            return true
+        }
     }
 
     private var ruleSummary: String {
@@ -378,7 +384,15 @@ struct AlertsSettingsTab: View {
             .fixedSize()
         case .batteryService:
             // macOS decides this one; there is nothing to configure.
-            EmptyView()
+            Text(thresholdSummary(.system(signal)))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .containerHealth:
+            // An unhealthy, restarting, dead, or repeatedly restarting container is
+            // actionable; a higher threshold would hide the first fault.
+            Text(thresholdSummary(.system(signal)))
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -467,6 +481,11 @@ struct AlertsSettingsTab: View {
                     localized: "alerts.threshold.macOS",
                     defaultValue: "macOS decides"
                 )
+            case .containerHealth:
+                return String(
+                    localized: "alerts.threshold.anyContainer",
+                    defaultValue: "At least one"
+                )
             }
         }
     }
@@ -504,6 +523,11 @@ struct AlertsSettingsTab: View {
                         localized: "battery.service.normal",
                         defaultValue: "Normal"
                     )
+            case .containerHealth:
+                return String(
+                    localized: "alerts.containerHealth.current",
+                    defaultValue: "Containers needing attention: \(Int(reading.value.rounded()))"
+                )
             }
         }
     }
@@ -544,14 +568,18 @@ struct AlertsSettingsTab: View {
             guard violating else { return .normal }
             return model.alertConditionStates[id] == .active ? .active : .pending
         case .system(let signal):
-            guard let rule = model.systemAlertRules[signal],
-                  rule.enabled,
-                  let reading = model.systemConditionReadings[signal],
-                  SystemConditionMonitor.isViolating(
-                      reading,
-                      threshold: rule.thresholdValue
-                  )
-            else { return .normal }
+            guard let rule = model.systemAlertRules[signal], rule.enabled else {
+                return .normal
+            }
+            guard let reading = model.systemConditionReadings[signal] else {
+                return model.systemConditionStates[signal] == .active
+                    ? .active
+                    : .normal
+            }
+            guard SystemConditionMonitor.isViolating(
+                reading,
+                threshold: rule.thresholdValue
+            ) else { return .normal }
             return model.systemConditionStates[signal] == .active
                 ? .active
                 : .pending
@@ -735,6 +763,11 @@ private extension SystemAlertSignal {
             return String(
                 localized: "alerts.system.batteryService",
                 defaultValue: "macOS recommends battery service"
+            )
+        case .containerHealth:
+            return String(
+                localized: "alerts.system.containerHealth",
+                defaultValue: "A container needs attention"
             )
         }
     }

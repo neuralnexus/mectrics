@@ -14,6 +14,7 @@ final class ApplicationRouteTests: XCTestCase {
             .metric(.gpu),
             .metric(.sensors),
             .metric(.fans),
+            .metric(.containers),
             .alerts,
             .attentionLog,
             .about,
@@ -84,6 +85,12 @@ final class ApplicationRouteTests: XCTestCase {
         )
         XCTAssertTrue(
             MetricContextualAction.actions(for: .fans, hasLocalAddress: false).isEmpty
+        )
+        XCTAssertTrue(
+            MetricContextualAction.actions(
+                for: .containers,
+                hasLocalAddress: false
+            ).isEmpty
         )
     }
 }

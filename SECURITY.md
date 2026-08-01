@@ -2,8 +2,7 @@
 
 ## Supported versions
 
-mectrics is pre-1.0. Only the latest commit on `main` and the most recent release receive
-security fixes.
+Only the latest commit on `main` and the most recent release receive security fixes.
 
 ## Reporting a vulnerability
 
@@ -54,4 +53,7 @@ reporters are credited in the changelog unless they prefer otherwise.
 - Automatic update checks are disabled (`SUEnableAutomaticChecks: false`). The appcast is
   fetched only on an explicit **Check for Updates…**, and is verified against the EdDSA
   public key pinned in `project.yml`.
-- The metric engine has no network code at all.
+- The only engine transport is a bounded `AF_UNIX` client for Docker's local socket. It
+  cannot create an IP socket, ignores TCP `DOCKER_HOST` values, never invokes credential
+  helpers, and has per-request and per-cycle limits. The update controller remains the only
+  code allowed to make an external network request.

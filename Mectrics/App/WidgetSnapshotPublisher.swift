@@ -20,18 +20,23 @@ final class WidgetSnapshotPublisher {
             return
         }
         let metricIDs = model.orderedEnabledModules
+        let states = Dictionary(uniqueKeysWithValues: metricIDs.map { id in
+            (id, model.metricState(for: id, isEnabled: true, now: now))
+        })
         let snapshot = SharedMetricSnapshot(
             generatedAt: now,
             orderedMetricIDs: metricIDs,
             samples: Dictionary(uniqueKeysWithValues: metricIDs.compactMap { id in
-                model.latest[id].map { (id, $0) }
+                if id == .containers, states[id] != .live {
+                    return nil
+                }
+                return model.latest[id].map { (id, $0) }
             }),
-            histories: Dictionary(uniqueKeysWithValues: metricIDs.map { id in
-                (id, model.history(id, count: 40))
+            histories: Dictionary(uniqueKeysWithValues: metricIDs.compactMap { id in
+                guard states[id] == .live else { return nil }
+                return (id, model.history(id, count: 40))
             }),
-            states: Dictionary(uniqueKeysWithValues: metricIDs.map { id in
-                (id, model.metricState(for: id, isEnabled: true, now: now))
-            })
+            states: states
         )
         lastPublication = now
 

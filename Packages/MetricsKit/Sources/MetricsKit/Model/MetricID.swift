@@ -11,6 +11,7 @@ public enum MetricID: String, CaseIterable, Codable, Sendable {
     case gpu
     case sensors
     case fans
+    case containers
 
     /// Short, developer-facing (English) name. User-facing localized names are
     /// provided at the app layer (see `MetricID.localizedName`); this value is the
@@ -25,6 +26,7 @@ public enum MetricID: String, CaseIterable, Codable, Sendable {
         case .gpu: return "GPU"
         case .sensors: return "Sensors"
         case .fans: return "Fans"
+        case .containers: return "Containers"
         }
     }
 }

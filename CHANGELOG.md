@@ -5,6 +5,17 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- An optional Docker Containers module backed only by the local Unix socket, with bounded
+  API requests, per-container CPU and memory, health, restarts, image age, ports, Compose
+  metadata, labels, mounts, and a best-effort local project-folder route.
+- A default-off operational alert for unhealthy, restarting, dead, or repeatedly restarting
+  containers. Engine unavailable and socket inaccessible states are explicit and never
+  presented as zero.
+
 ## [1.3.0] — 2026-07-30
 
 ### Changed

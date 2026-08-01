@@ -49,6 +49,22 @@ final class MenuBarLayoutPresetTests: XCTestCase {
         XCTAssertEqual(text, "64°")
     }
 
+    func testContainerCountUsesABoundedStableWidthValue() {
+        let sample = MetricSample(value: 1_234, unit: .count)
+        guard case .text(let text) = MenuBarText.visual(
+            for: .containers,
+            component: .value,
+            sample: sample
+        ) else {
+            return XCTFail("Container count must render as text")
+        }
+        XCTAssertEqual(text, "1K+")
+        XCTAssertEqual(
+            MenuBarComponent.value.template(for: .containers),
+            "999K+"
+        )
+    }
+
     /// The presets vary along one axis, so each has to contain the one before it.
     func testPresetsAreOrderedByDensity() {
         let all: Set<MetricID> = [

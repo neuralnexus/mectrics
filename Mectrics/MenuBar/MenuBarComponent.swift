@@ -32,6 +32,7 @@ enum MenuBarComponent: String, CaseIterable, Identifiable {
         ]
         case .disk:      return [.value, .ring, .usedBytes, .freeBytes]
         case .network:   return [.netActivity, .netDown, .netUp]
+        case .containers: return [.value]
         default:         return [.value]
         }
     }
@@ -103,6 +104,7 @@ enum MenuBarComponent: String, CaseIterable, Identifiable {
             // The charging bolt is part of the value, so it belongs in the template.
             case .battery:   return "⚡100%"
             case .fans:      return "9.9K"
+            case .containers: return "999K+"
             default:         return "100%"
             }
         }

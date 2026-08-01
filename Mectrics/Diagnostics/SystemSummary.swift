@@ -35,10 +35,13 @@ enum SystemSummaryBuilder {
         let bundle = Bundle.main
         let metrics = model.orderedEnabledModules.map { id in
             let state = model.metricState(for: id, isEnabled: true)
+            let sample = id == .containers && state != .live
+                ? nil
+                : model.latest[id]
             return SystemSummaryMetric(
                 id: id,
                 state: state,
-                reading: model.latest[id].map {
+                reading: sample.map {
                     formattedReading($0, metricID: id)
                 }
             )

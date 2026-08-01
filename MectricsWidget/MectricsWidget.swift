@@ -144,7 +144,8 @@ private struct MetricsWidgetView: View {
             Text(localizedName(for: id))
                 .font(.caption)
                 .lineLimit(1)
-            if family != .systemSmall,
+            if state == .live,
+               family != .systemSmall,
                let values = entry.snapshot.histories[id],
                values.count > 1 {
                 SnapshotSparkline(values: values)
@@ -183,6 +184,8 @@ private struct MetricsWidgetView: View {
             return "\(Int(sample.value.rounded()))°"
         case .fans:
             return "\(Int((sample.detail["maxRpm"] ?? 0).rounded())) RPM"
+        case .containers:
+            return "\(Int(sample.value.rounded()))"
         }
     }
 
@@ -196,6 +199,7 @@ private struct MetricsWidgetView: View {
         case .gpu: return "rectangle.on.rectangle"
         case .sensors: return "thermometer.medium"
         case .fans: return "fan"
+        case .containers: return "shippingbox"
         }
     }
 
@@ -209,6 +213,7 @@ private struct MetricsWidgetView: View {
         case .gpu: return String(localized: "module.gpu", defaultValue: "GPU")
         case .sensors: return String(localized: "module.sensors", defaultValue: "Sensors")
         case .fans: return String(localized: "module.fans", defaultValue: "Fans")
+        case .containers: return String(localized: "module.containers", defaultValue: "Containers")
         }
     }
 

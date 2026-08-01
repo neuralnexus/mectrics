@@ -269,6 +269,8 @@ struct OnboardingView: View {
             return "\(Int(sample.value.rounded()))°"
         case .fans:
             return "\(Int((sample.detail["maxRpm"] ?? 0).rounded())) RPM"
+        case .containers:
+            return "\(Int(sample.value.rounded()))"
         }
     }
 }

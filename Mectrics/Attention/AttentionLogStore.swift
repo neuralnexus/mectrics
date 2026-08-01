@@ -125,6 +125,15 @@ final class AttentionLogStore {
             events[existingIndex].endedAt = eventDate
             events[existingIndex].observedValue = update.measuredValue
             events[existingIndex].recoveryResult = "recovered"
+        case .cancelled:
+            guard let existingIndex else { return }
+            if events[existingIndex].activatedAt == nil {
+                events.remove(at: existingIndex)
+            } else {
+                events[existingIndex].state = .normal
+                events[existingIndex].endedAt = eventDate
+                events[existingIndex].recoveryResult = "cancelled"
+            }
         }
 
         prune()

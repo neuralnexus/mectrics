@@ -37,6 +37,8 @@ enum MenuBarText {
         case .fans:
             // Show the fastest fan's RPM compactly (e.g. "2.4K").
             return MetricFormat.menuRate(sample.detail["maxRpm"] ?? 0)
+        case .containers:
+            return MetricFormat.compactCount(sample.value)
         default:
             return MetricFormat.percent(sample.value, decimals: 0)
         }
