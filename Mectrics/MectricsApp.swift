@@ -12,6 +12,9 @@ enum MectricsMain {
     private static let delegate = AppDelegate()
 
     static func main() {
+        if ClaudeStatusLineCommand.runIfRequested(arguments: CommandLine.arguments) {
+            return
+        }
         let app = NSApplication.shared
         app.delegate = delegate
         app.run()

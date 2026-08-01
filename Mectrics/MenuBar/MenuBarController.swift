@@ -11,9 +11,11 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     /// One status item per enabled (module, component) pair, keyed "module|component".
     private var items: [String: MetricStatusItem] = [:]
     private var compactHealthItem: CompactHealthStatusItem?
+    private var assistantUsageItem: AssistantUsageStatusItem?
     private let popover = NSPopover()
     private var popoverModuleID: MetricID?
     private var popoverIsHealth = false
+    private var popoverIsAssistantUsage = false
 
     init(model: AppModel) {
         self.model = model
@@ -49,6 +51,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     @objc private func systemColorsDidChange() {
         for statusItem in items.values { statusItem.invalidateCachedRender() }
         compactHealthItem?.invalidateCachedRender()
+        assistantUsageItem?.invalidateCachedRender()
         refresh()
     }
 
@@ -58,6 +61,8 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         items.removeAll()
         compactHealthItem?.remove()
         compactHealthItem = nil
+        assistantUsageItem?.remove()
+        assistantUsageItem = nil
 
         if model.compactHealthEnabled {
             let healthItem = CompactHealthStatusItem()
@@ -65,6 +70,13 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
                 self?.toggleHealthPopover()
             }
             compactHealthItem = healthItem
+        }
+        if model.assistantUsageEnabled {
+            let usageItem = AssistantUsageStatusItem()
+            usageItem.onClick = { [weak self] in
+                self?.toggleAssistantUsagePopover()
+            }
+            assistantUsageItem = usageItem
         }
         for (id, component) in model.orderedEnabledItems {
             let statusItem = MetricStatusItem(id: id, component: component)
@@ -80,6 +92,11 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     func refresh() {
         let accent = model.accentNSColor
         compactHealthItem?.update(model.compactHealthState)
+        assistantUsageItem?.update(
+            text: model.assistantUsageMenuBarText,
+            state: model.assistantUsageDisplayState,
+            showIcon: model.showMenuBarIcons
+        )
         // History is shared by every item of the same module, and only charted
         // components need it at all.
         var histories: [MetricID: [Double]] = [:]
@@ -138,6 +155,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         popover.contentViewController = host
         popoverModuleID = id
         popoverIsHealth = false
+        popoverIsAssistantUsage = false
         popover.animates = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
@@ -163,6 +181,37 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         popover.contentViewController = host
         popoverModuleID = nil
         popoverIsHealth = true
+        popoverIsAssistantUsage = false
+        popover.animates =
+            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        popover.show(
+            relativeTo: button.bounds,
+            of: button,
+            preferredEdge: .minY
+        )
+        popover.contentViewController?.view.window?.makeKey()
+        popover.contentViewController?.view.window?.clearInitialFocus()
+    }
+
+    private func toggleAssistantUsagePopover() {
+        guard let button = assistantUsageItem?.item.button else { return }
+        if popover.isShown && popoverIsAssistantUsage {
+            popover.performClose(nil)
+            popoverIsAssistantUsage = false
+            return
+        }
+        if let popoverModuleID {
+            onDetailVisibilityChanged?(popoverModuleID, false)
+        }
+
+        let host = NSHostingController(
+            rootView: AssistantUsagePopoverView(model: model).quietFocusRing()
+        )
+        host.sizingOptions = .preferredContentSize
+        popover.contentViewController = host
+        popoverModuleID = nil
+        popoverIsHealth = false
+        popoverIsAssistantUsage = true
         popover.animates =
             !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         popover.show(
@@ -180,5 +229,6 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         }
         popoverModuleID = nil
         popoverIsHealth = false
+        popoverIsAssistantUsage = false
     }
 }

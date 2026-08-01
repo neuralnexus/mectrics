@@ -17,6 +17,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         case general
         case menuBar
         case alerts
+        case assistantLimits
     }
 
     private let model: AppModel
@@ -35,6 +36,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private static let generalIdentifier = NSToolbarItem.Identifier("mectrics.settings.general")
     private static let menuBarIdentifier = NSToolbarItem.Identifier("mectrics.settings.menuBar")
     private static let alertsIdentifier = NSToolbarItem.Identifier("mectrics.settings.alerts")
+    private static let assistantLimitsIdentifier = NSToolbarItem.Identifier(
+        "mectrics.settings.assistantLimits"
+    )
 
     init(model: AppModel, onClose: @escaping () -> Void = {}) {
         self.model = model
@@ -96,6 +100,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             AlertsSettingsTab(model: model),
             label: String(localized: "settings.tab.alerts", defaultValue: "Alerts"),
             symbol: "bell.badge"
+        ))
+        tabs.addTabViewItem(makeTab(
+            AssistantLimitsSettingsTab(model: model),
+            label: String(
+                localized: "settings.tab.aiLimits",
+                defaultValue: "AI Limits"
+            ),
+            symbol: "sparkles"
         ))
         // The window toolbar is the only pane switcher; keep the content tab view
         // borderless and hidden from layout.
@@ -210,7 +222,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
 extension SettingsWindowController: NSToolbarDelegate {
     private static var toolbarIdentifiers: [NSToolbarItem.Identifier] {
-        [generalIdentifier, menuBarIdentifier, alertsIdentifier]
+        [
+            generalIdentifier,
+            menuBarIdentifier,
+            alertsIdentifier,
+            assistantLimitsIdentifier
+        ]
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -236,9 +253,10 @@ extension SettingsWindowController: NSToolbarDelegate {
         let labels = [
             String(localized: "settings.tab.general", defaultValue: "General"),
             String(localized: "settings.tab.menuBar", defaultValue: "Menu Bar"),
-            String(localized: "settings.tab.alerts", defaultValue: "Alerts")
+            String(localized: "settings.tab.alerts", defaultValue: "Alerts"),
+            String(localized: "settings.tab.aiLimits", defaultValue: "AI Limits")
         ]
-        let symbols = ["gearshape", "square.grid.2x2", "bell.badge"]
+        let symbols = ["gearshape", "square.grid.2x2", "bell.badge", "sparkles"]
         let item = NSToolbarItem(itemIdentifier: itemIdentifier)
         item.label = labels[index]
         item.paletteLabel = labels[index]

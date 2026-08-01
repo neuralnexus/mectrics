@@ -50,8 +50,28 @@ struct MenuBarBuilderView: View {
                     "Show Compact Health item",
                     isOn: $model.compactHealthEnabled
                 )
+                Toggle(
+                    String(
+                        localized: "assistant.menuBar.toggle",
+                        defaultValue: "Show AI Limits item"
+                    ),
+                    isOn: $model.assistantUsageEnabled
+                )
+                Button(
+                    String(
+                        localized: "assistant.configureProviders",
+                        defaultValue: "Configure AI providers…"
+                    )
+                ) {
+                    model.onOpenAssistantSettings?()
+                }
             } footer: {
-                Text("One extra menu bar item that stays quiet until an alert sent to it becomes active.")
+                Text(
+                    String(
+                        localized: "assistant.menuBar.footer",
+                        defaultValue: "Compact Health stays quiet until an alert activates. AI Limits shows the most-used active subscription window."
+                    )
+                )
             }
         }
         .formStyle(.grouped)
@@ -112,11 +132,32 @@ struct MenuBarBuilderView: View {
                     .accessibilityLabel("Compact Health")
                     .accessibilityValue(model.compactHealthState.localizedName)
             }
+            if model.assistantUsageEnabled {
+                HStack(spacing: ExperienceSpacing.xSmall) {
+                    if model.showMenuBarIcons {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(model.accentColor)
+                    }
+                    Text(model.assistantUsageMenuBarText)
+                        .font(.system(size: 11, weight: .medium))
+                        .monospacedDigit()
+                }
+                .accessibilityLabel(
+                    String(
+                        localized: "assistant.accessibility.label",
+                        defaultValue: "AI limits"
+                    )
+                )
+                .accessibilityValue(model.assistantUsageDisplayState.localizedName)
+            }
             ForEach(model.orderedEnabledItems.indices, id: \.self) { index in
                 let entry = model.orderedEnabledItems[index]
                 previewItem(entry.module, entry.component)
             }
-            if model.orderedEnabledItems.isEmpty && !model.compactHealthEnabled {
+            if model.orderedEnabledItems.isEmpty
+                && !model.compactHealthEnabled
+                && !model.assistantUsageEnabled {
                 Text("Nothing in the menu bar yet. Pick a look for a module below.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
