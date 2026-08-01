@@ -77,6 +77,9 @@ final class AppModel {
     /// Opens a persistent metric detail window from shared attention surfaces.
     @ObservationIgnored var onOpenMetricDetail: ((MetricID) -> Void)?
 
+    /// Opens the provider configuration pane.
+    @ObservationIgnored var onOpenAssistantSettings: (() -> Void)?
+
     @ObservationIgnored var onEnergyGuardPreferenceChanged: (() -> Void)?
 
     /// One-shot flag for the current onboarding experience. Versioning lets a
@@ -115,6 +118,22 @@ final class AppModel {
             if compactHealthEnabled != oldValue { onModulesChanged?() }
         }
     }
+
+    /// AI subscription limits are sparse provider events rather than one-second
+    /// hardware samples, so this controls a dedicated status item.
+    var assistantUsageEnabled: Bool {
+        didSet {
+            defaults.set(
+                assistantUsageEnabled,
+                forKey: Self.assistantUsageEnabledKey
+            )
+            if assistantUsageEnabled != oldValue { onModulesChanged?() }
+        }
+    }
+
+    var assistantUsageSnapshot: AssistantUsageSnapshot?
+    var assistantUsageReadFailed = false
+    var assistantUsageNow = Date()
 
     /// Default-on adaptive monitoring preference.
     var adaptMonitoringToEnergyState: Bool {
@@ -250,6 +269,7 @@ final class AppModel {
     private static let accentKey = "accentChoice"
     private static let menuBarIconsKey = "showMenuBarIcons"
     private static let compactHealthEnabledKey = "compactHealthEnabled"
+    private static let assistantUsageEnabledKey = "assistantUsageEnabled"
     private static let adaptMonitoringKey = "adaptMonitoringToEnergyState"
     private static let alertsKey = "alertRules"
     private static let systemAlertsKey = "systemAlertRules"
@@ -280,6 +300,9 @@ final class AppModel {
         self.compactHealthEnabled = defaults.bool(
             forKey: Self.compactHealthEnabledKey
         )
+        self.assistantUsageEnabled = defaults.bool(
+            forKey: Self.assistantUsageEnabledKey
+        )
         self.adaptMonitoringToEnergyState =
             defaults.object(forKey: Self.adaptMonitoringKey) as? Bool ?? true
         self.alertRules = Self.loadAlertRules(from: defaults, available: available)
@@ -287,6 +310,47 @@ final class AppModel {
         self.enabledComponents = Self.loadEnabledComponents(
             from: defaults, available: available.filter { $0 != .sensors })
         refreshActiveMetrics()
+    }
+
+    var assistantUsageDisplayState: AssistantUsageDisplayState {
+        if assistantUsageReadFailed { return .error }
+        if let assistantUsageSnapshot {
+            if assistantUsageSnapshot.windows.isEmpty { return .waiting }
+            return assistantUsageSnapshot.activeWindows(at: assistantUsageNow).isEmpty
+                ? .stale
+                : .live
+        }
+        return .notConfigured
+    }
+
+    var assistantUsageMenuBarText: String {
+        guard let window = assistantUsageSnapshot?.mostUsedWindow(
+            at: assistantUsageNow
+        ) else {
+            return "–"
+        }
+        return "\(Int((window.usedFraction * 100).rounded()))%"
+    }
+
+    func applyAssistantUsage(
+        _ snapshot: AssistantUsageSnapshot?,
+        readFailed: Bool
+    ) {
+        assistantUsageSnapshot = snapshot
+        assistantUsageReadFailed = readFailed
+        assistantUsageNow = Date()
+    }
+
+    @discardableResult
+    func resetAssistantUsageData() -> Bool {
+        do {
+            try AssistantUsageSnapshotStore().removeSnapshot()
+            applyAssistantUsage(nil, readFailed: false)
+            onAppearanceChanged?()
+            return true
+        } catch {
+            return false
+        }
     }
 
     /// Modules in menu bar order (CPU, Memory, Battery ...).

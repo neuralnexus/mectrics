@@ -84,6 +84,13 @@ Do **not** commit: `Mectrics.xcodeproj/`, `DerivedData/`, `.build/` (see `.gitig
 
 - **Zero telemetry.** The only network calls allowed are (optional) update checks. No usage
   or hardware data ever leaves the device.
+- Coding-subscription adapters require a documented passive local handoff. Never read or
+  copy provider credentials, Keychain items, browser sessions, or OAuth tokens, and never
+  invoke a provider CLI or account API to refresh a limit. Unsupported is better than a
+  hidden request or credential prompt.
+- Persist only sanitized limit percentages, reset timestamps, provider ID, and observation
+  time. Raw provider payloads, account/session/prompt identifiers, paths, token counts, and
+  model details must not enter snapshots, widgets, diagnostics, logs, or exports.
 - Adaptive sampling: faster on AC, slower on battery; pause work that isn't visible —
   a sleeping display, a locked screen, and a switched-away session all count as invisible.
 - Keep the hot path allocation-free (the ring buffer is pre-allocated).
@@ -105,6 +112,10 @@ Do **not** commit: `Mectrics.xcodeproj/`, `DerivedData/`, `.build/` (see `.gitig
 4. Add menu-bar text in `MenuBarText` (+ a stable template in `MetricStatusItem`).
 5. Add popover rows + primary value in `DetailPopoverView` (localized labels).
 6. Add a sanity test in `MetricsKitTests`.
+
+Coding subscriptions are not `MetricProvider`s: they are sparse external events with reset
+semantics, not one-second machine samples. Follow the separate adapter recipe in
+`CONTRIBUTING.md`.
 
 ## 7. Build / test / run
 

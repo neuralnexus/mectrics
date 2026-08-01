@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let systemConditions = SystemConditionMonitor()
     private var energyGuard: EnergyGuardController!
     private let widgetSnapshots = WidgetSnapshotPublisher()
+    private let assistantUsage = AssistantUsageMonitor()
     private var powerSourceRunLoopSource: CFRunLoopSource?
     private var pendingRoutes: [ApplicationRoute] = []
     private var isReadyForRoutes = false
@@ -75,8 +76,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Rebuild the menu bar when the module selection changes.
         model.onModulesChanged = { [weak self] in
-            self?.menuBar.rebuild()
             guard let self else { return }
+            self.assistantUsage.setPeriodicUpdates(
+                self.model.assistantUsageEnabled
+            )
+            self.menuBar.rebuild()
             self.widgetSnapshots.publish(from: self.model, force: true)
             self.refreshEnergyGuardVisibility()
         }
@@ -130,6 +134,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onOpenMetricDetail = { [weak self] metricID in
             self?.metricDetail.show(metricID: metricID)
         }
+        model.onOpenAssistantSettings = { [weak self] in
+            self?.settings.show(pane: .assistantLimits)
+        }
         model.onCheckForUpdates = { [weak self] in
             self?.updates.checkForUpdates(nil)
         }
@@ -145,6 +152,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.model.attentionLog.apply(update)
             self?.model.applyAlertUpdate(update)
         }
+        assistantUsage.onUpdate = { [weak self] snapshot, readFailed in
+            guard let self else { return }
+            self.model.applyAssistantUsage(snapshot, readFailed: readFailed)
+            self.menuBar.refresh()
+        }
+        assistantUsage.start(periodicUpdates: model.assistantUsageEnabled)
 
         initializeWhatsNewBaselineIfNeeded()
 
@@ -197,6 +210,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         model.engine.stop()
         energyGuard.stop()
+        assistantUsage.stop()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication,

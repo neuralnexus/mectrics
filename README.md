@@ -15,7 +15,7 @@
   <img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-8957e5?style=flat-square">
 </p>
 
-<p><b>CPU · Memory · Battery · Network · Disk · GPU · Temperature · Fans</b><br>
+<p><b>CPU · Memory · Battery · Network · Disk · GPU · Temperature · Fans · AI limits</b><br>
 live in your menu bar — readable at a glance, and the bar never jumps around.</p>
 
 <p><a href="https://mectrics.app"><b>mectrics.app</b></a></p>
@@ -101,6 +101,8 @@ throughput for Disk, and so on.
   by clicking their live preview instead of guessing from a list.
 - **Widgets** — small / medium / large WidgetKit overviews for Notification Center.
 - **Diagnostics** — a local-only system summary you can copy or export as plain text.
+- **AI subscription limits** — optional 5-hour and 7-day Claude Code usage in a dedicated
+  stable-width item, received from Claude Code's documented local status-line payload.
 - **Three-step onboarding**, accent themes, and launch at login.
 
 <div align="center">
@@ -137,6 +139,20 @@ Updates are checked only when you ask, under **Settings → General → Check fo
 The interface is available in English, Turkish, Russian, Spanish, French, and Brazilian
 Portuguese. Choose **Settings → General → Language**, then relaunch Mectrics when prompted.
 
+### AI subscription limits
+
+Open **Settings → AI Limits**, copy the setup command, and use it as Claude Code's status
+line. Mectrics does not inspect or rewrite Claude's settings. After the next Claude response,
+Mectrics can show the 5-hour and 7-day subscription windows and their reset times. If you
+already have a status line, copy the silent command and pipe the same status-line JSON to it
+from your script. The commands silently become no-ops if Mectrics is later uninstalled.
+
+Claude Code is currently the only supported service because it is the only major coding
+subscription that publishes authoritative limits through a documented passive local
+handoff. Codex, Gemini Code Assist, GitHub Copilot, Cursor, Windsurf, Kimi Code, Zed AI,
+JetBrains AI, and Amazon Q Developer remain disabled rather than prompting for credentials,
+reading browser sessions, or causing hidden provider requests.
+
 ### Uninstall
 
 Dragging Mectrics to the Trash removes the app but not its settings — macOS keeps those
@@ -172,7 +188,7 @@ Full setup notes, including code signing, are in [`CONTRIBUTING.md`](CONTRIBUTIN
 
 Zero telemetry — not "anonymized", not "opt-out". No usage data, hardware information,
 metric history, or alert configuration ever leaves the device. Every number comes from a
-local, read-only system interface.
+local, read-only system interface or an explicitly connected local provider handoff.
 
 The single network request the app can make is an update check, and only when you choose
 **Check for Updates…**. Read the full statement in [`PRIVACY.md`](PRIVACY.md).

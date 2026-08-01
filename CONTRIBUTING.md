@@ -90,6 +90,20 @@ Providers are sampled on one serial queue and declare a `cost` (`light` / `mediu
 `heavy`). SMC, GPU, and sensor work is `heavy` and is sampled less often — respect that
 budget; a provider that blocks the queue degrades every other module.
 
+## Adding a coding subscription adapter
+
+Subscription limits are sparse account data, not hardware samples, and do not belong in the
+one-second `MetricsEngine` scheduler. Add provider-neutral models under
+`Packages/MetricsKit/Sources/MetricsKit/AssistantUsage/` and keep provider configuration in
+`Mectrics/AssistantUsage/`.
+
+An adapter is accepted only when the provider documents a passive local payload. It must not
+read or copy CLI credentials, Keychain items, browser cookies, or OAuth tokens, invoke a CLI
+command that contacts the provider, or infer an expired limit as zero. Persist only the
+minimum sanitized numeric limits and reset timestamps, with deterministic parser and storage
+tests. Existing provider hooks or status lines must be preserved unless Mectrics can compose
+with them safely.
+
 ## Adding a translation
 
 1. Add the language and its identifier to `Mectrics/App/AppLanguage.swift`.

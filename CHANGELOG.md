@@ -5,6 +5,18 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Optional Claude Code subscription-limit monitoring for the 5-hour and 7-day windows,
+  including reset times, a stable-width menu bar item, and a dedicated provider settings
+  pane. The integration consumes Claude Code's passive local status-line payload and never
+  reads credentials or makes a provider request.
+- A provider-neutral coding-subscription registry covering ten major services. Providers
+  without a documented local limit source remain explicitly unsupported rather than
+  prompting for credentials or reporting estimates as authoritative limits.
+
 ## [1.3.0] — 2026-07-30
 
 ### Changed

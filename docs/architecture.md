@@ -19,6 +19,7 @@ flowchart LR
         SS["<b>SamplingScheduler</b><br/><i>adaptive, cost-aware</i>"]
         PR["<b>MetricProvider</b> × 8<br/>CPU · Memory · Battery · Network · Disk<br/>GPU · Sensors · Fans"]
         ST["<b>MetricStore</b><br/><i>pre-allocated ring buffer</i>"]
+        AU["<b>AssistantUsage</b><br/><i>sanitized passive handoff</i>"]
         SS --> PR --> ST
     end
 
@@ -36,6 +37,7 @@ flowchart LR
 
     EG -->|"sampling policy"| SS
     ST -->|"snapshot"| AM
+    AU -->|"owner-only JSON"| AM
     ST -->|"JSON via App Group"| WG
 ```
 
@@ -108,6 +110,43 @@ All of these are read-only. Reading sensors, SMC, fans, and GPU is restricted un
 Store sandbox, which is why full functionality requires direct distribution with a Developer
 ID and notarization.
 
+## Coding subscription limits
+
+Assistant usage is deliberately outside `MetricsEngine`. Hardware metrics are synchronous,
+frequent, scalar samples; subscription limits are sparse external events with multiple reset
+windows and different freshness semantics. Treating the latter as a `MetricProvider` would
+either poll far too often, duplicate unchanged points, or mark valid five-hour data stale
+after seconds.
+
+`AssistantProviderID` defines stable adapter identities for Claude Code, Codex, Gemini Code
+Assist, GitHub Copilot, Cursor, Windsurf, Kimi Code, Zed AI, JetBrains AI, and Amazon Q
+Developer. An identity is not an enabled integration. Only Claude Code currently has a
+documented passive source: its status-line payload includes authoritative 5-hour and 7-day
+usage percentages and reset timestamps for subscribers.
+
+When connected, Claude Code invokes the signed Mectrics executable in a command-only mode:
+
+```text
+Claude response → status-line JSON on stdin → bounded parser → sanitized snapshot
+                → distributed local notification → dedicated status item and popover
+```
+
+The command mode exits before creating `NSApplication`. It accepts at most 64 KiB, validates
+finite percentages and future reset times, and has no fields for secrets or identifying
+metadata. The owner-only snapshot is written under Application Support with a file lock and
+atomic rename. Concurrent Claude sessions retain the highest percentage for the same reset
+window; a lower value is accepted only with a later reset timestamp. An expired window
+becomes unknown, never a fabricated zero.
+
+Mectrics only copies a status-line command for the user to configure explicitly; it never
+reads or rewrites Claude's settings. The command verifies both the executable path and the
+app's code-signing requirement, so uninstalling, moving, or replacing Mectrics leaves a
+successful silent no-op rather than running an unrelated binary. The whole command is a
+single pipe consumer; a second, silent form can therefore be composed into an existing
+status-line script without replacing its output. Other providers remain visibly unsupported
+until they publish an equivalent local contract; installed CLIs and existing logins are not
+permission to use credentials or trigger network calls.
+
 ## Menu bar rendering
 
 - One `NSStatusItem` per enabled **component**, not per module — Battery can contribute its
@@ -160,6 +199,8 @@ the widget is positioned as "at a glance" while the menu bar carries the real-ti
 ## Privacy and distribution
 
 - **Zero telemetry.** The only permitted network call is an explicit update check.
+- Coding subscription usage arrives only through an explicitly connected passive local
+  handoff. Mectrics never contacts an assistant provider.
 - Release builds use Hardened Runtime, a Developer ID signature, notarization, and stapling.
 - The main app is not sandboxed — IOKit metric access requires it. The widget extension is
   sandboxed.
@@ -193,13 +234,14 @@ mectrics/
 │   ├── Energy/               # Energy Guard sampling policy
 │   ├── Diagnostics/          # local-only system summary and export
 │   ├── Release/              # About, What's New, update status (Sparkle)
-│   ├── Settings/             # General / Menu Bar builder / Alerts
+│   ├── AssistantUsage/       # passive provider setup, status item, and popover
+│   ├── Settings/             # General / Menu Bar / Alerts / AI Limits
 │   └── Resources/            # Localizable.xcstrings, assets, privacy manifest
 ├── MectricsShared/           # types shared between app and widget
 ├── MectricsWidget/           # small/medium/large WidgetKit overview
 ├── MectricsTests/            # app-layer unit tests
 ├── Packages/MetricsKit/      # the metric engine (SwiftPM)
-│   ├── Sources/MetricsKit/   # providers, scheduler, store, engine, sharing
+│   ├── Sources/MetricsKit/   # providers, scheduler, store, engine, sharing, assistant usage
 │   ├── Sources/MectricsCLI/  # `swift run mectrics-cli` — terminal readout
 │   └── Tests/
 └── scripts/

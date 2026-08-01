@@ -35,6 +35,8 @@ reporters are credited in the changelog unless they prefer otherwise.
   attacks.
 - Unsafe handling of the App Group container shared between the app and the widget.
 - Local files written outside the app's own container without the user choosing a location.
+- Exposure of raw coding-assistant status payloads, credentials, account identifiers, prompt
+  or session identifiers, transcript paths, or repository paths through AI limit monitoring.
 
 ## What is out of scope
 
@@ -55,3 +57,7 @@ reporters are credited in the changelog unless they prefer otherwise.
   fetched only on an explicit **Check for Updates…**, and is verified against the EdDSA
   public key pinned in `project.yml`.
 - The metric engine has no network code at all.
+- AI limit snapshots are bounded, schema-validated, owner-only files. Their writer rejects
+  user-controlled symlinks in every path component, uses a cross-process lock, and atomically
+  replaces a sanitized snapshot. Mectrics never invokes a provider CLI or account API to
+  refresh them.
